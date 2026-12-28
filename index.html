@@ -103,6 +103,38 @@ window.__sigedtNavigate = function(id) {
 };
 </script>
 
+<style id="sigedt-glass">
+/* SIGEDT-CUBA · interfaz de cristal, sin dependencias adicionales */
+@media screen {
+:root{--ink:#18334a;--muted:#50697b;--line:#ffffffb8;--bg:#eaf2f8;--shadow:0 12px 34px #294b6a12;--glass:rgba(255,255,255,.68);--system:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+body{font-family:var(--system);font-size:14px;background:radial-gradient(ellipse at 82% 5%,#bdece7 0,transparent 42%),radial-gradient(ellipse at 22% 80%,#c7d9f8 0,transparent 48%),linear-gradient(145deg,#f4f8fc,#e4edf7);background-attachment:fixed}
+button,input,select,textarea{font-family:var(--system)!important}button{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,background .22s}button:active{transform:scale(.97)}button:focus-visible,a:focus-visible{outline:3px solid #198f9a;outline-offset:3px}
+.sidebar{inset:14px auto 14px 14px;width:234px;border-radius:28px;background:linear-gradient(155deg,#153b59ed,#102b46e8 70%,#17636ae8);border:1px solid #ffffff42;box-shadow:0 18px 44px #173b5940;backdrop-filter:blur(24px) saturate(150%);overflow-y:auto;padding:24px 13px}
+.logo{padding-bottom:30px}.logo-icon{border:1px solid #ffffff70;border-radius:15px;box-shadow:inset 0 1px 2px #ffffff70,0 8px 20px #071f3c55}.nav{border-radius:16px;min-height:45px;color:#d0e0eb;font-size:13px}.nav.active{background:linear-gradient(110deg,#ffffff38,#ffffff12);box-shadow:inset 0 1px 1px #ffffff40,0 5px 16px #071f3c24;border:1px solid #ffffff28}.nav:hover{background:#ffffff24}.side-label,.sidebar-bottom small,.logo small{color:#b4cbdc}.main{margin-left:262px}.topbar{top:10px;margin:10px 24px 0;height:auto;min-height:62px;padding:12px 22px;border:1px solid #ffffffd9;border-radius:22px;background:#ffffffa8;backdrop-filter:blur(22px) saturate(160%);box-shadow:0 6px 24px #244c6b12}.crumb,.online{color:#496477}.top-actions{gap:12px;flex-wrap:wrap;justify-content:flex-end}main{padding:28px 24px 56px}
+.welcome,.method-hero,.result-kpi.dark{background:radial-gradient(ellipse at 90% 0%,#55c9c78c,transparent 55%),linear-gradient(125deg,#153650,#17677c 75%,#159a99);border:1px solid #ffffff50;border-radius:30px;box-shadow:0 20px 45px #15516b29,inset 0 1px 1px #ffffff38}.welcome h1,.page-heading h1{font-family:var(--system);letter-spacing:-1.6px}.welcome p{color:#e3f3f6;line-height:1.6}.art-card{background:#f5ffffd9;border:1px solid #ffffffd9;border-radius:24px;backdrop-filter:blur(16px);animation:glassFloat 6s ease-in-out infinite}.orb1,.orb2{box-shadow:inset 0 0 30px #ffffff12}
+.stat,.action-card,.form-card,.variable-card,.result-card,.result-kpi:not(.dark),.history-item,.dimension-card,.compare-pick,.compare-kpi,.compare-table-wrap,.evolution-toolbar,.publication-form,.publication-card,.empty-state,.publication-empty,.evolution-kpi{background:var(--glass);border:1px solid #ffffffd9;border-radius:22px;box-shadow:var(--shadow);backdrop-filter:blur(16px) saturate(125%)}
+.variable-card{border-radius:16px;padding:16px}.stat,.action-card{padding:20px}.stat-icon,.action-icon,.heading-icon{border-radius:15px;box-shadow:inset 0 1px 1px #ffffffa0}.action-card:hover{transform:translateY(-4px);box-shadow:0 18px 32px #244c6b20}.stat small,.stat strong span,.action-card p,.section-title p,.page-heading p,.card-heading p,.var-name small,.history-item small,.dimension-card p,.publication-card .pub-meta{color:#526c80}.section-title h2,.stat strong,.action-card b,.card-heading h3,.dim-header h3,.result-card h3,.result-kpi strong,.dimension-card b,.publication-card h3,.compare-kpi strong{font-family:var(--system)}
+.btn-primary,.btn-light,.btn-outline,.install,.history-item button{border-radius:100px;padding:12px 17px;min-height:40px}.btn-primary{background:linear-gradient(120deg,#087b87,#129d92);box-shadow:inset 0 1px 1px #ffffff50,0 7px 18px #0d88852b}.btn-outline,.btn-light{background:#ffffffc9;border:1px solid #ffffff;box-shadow:0 4px 12px #284a6010}.form-grid input,.variable-card input,.variable-card select,.publication-grid input,.publication-grid textarea,.auth-box input{border-radius:13px;background:#ffffffa8;border:1px solid #b9cedc;font-size:13px;min-height:42px}.form-grid label,.variable-card label,.publication-grid label{font-size:11px;color:#405e73}.form-footer{border-radius:22px;background:#ffffffc7;backdrop-filter:blur(24px);bottom:12px;z-index:3}.progress{height:7px}.bottom-note,.method-warning,.compare-help,.publication-note{border-radius:18px}.tag{background:#d4f1edc9}.auth-overlay{background:#102b4677;backdrop-filter:blur(12px)}.auth-box{background:#f7fcfff0;border:1px solid white;border-radius:30px;animation:glassEnter .35s both}.page.active{animation:glassEnter .38s cubic-bezier(.2,.75,.25,1) both}footer{color:#526c80}th{background:#e5eff5b0;color:#405e73}td{border-color:#c9d9e480}
+@keyframes glassEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}@keyframes glassFloat{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@media(max-width:1100px){.sidebar{width:191px}.main{margin-left:219px}.topbar{margin-inline:16px}main{padding-inline:16px}}
+@media(max-width:760px){.sidebar{inset:8px auto 8px 8px;width:58px;padding:15px 5px;border-radius:21px}.main{margin-left:74px}.nav{font-size:0;padding:12px 0}.logo{padding:0 2px 24px}.topbar{top:6px;margin:6px 8px 0;padding:10px;gap:8px;border-radius:17px}.top-actions{gap:6px}.top-actions button{padding:8px 10px;font-size:10px;min-height:32px}main{padding:18px 10px 40px}.welcome{border-radius:23px;padding:22px}.stat{padding:12px}.stat small{letter-spacing:.3px}.form-footer{bottom:6px}.history-item{flex-wrap:wrap;gap:10px}.page-heading h1{font-size:28px}.publication-card{padding:16px}}
+@media(max-width:430px){.topbar{flex-wrap:wrap}.top-actions{justify-content:flex-start}.stats{grid-template-columns:1fr}.welcome h1{font-size:30px}.welcome{min-height:0}.stat{min-height:64px}.method-hero{padding:18px}.form-footer{position:static}.dim-bar{grid-template-columns:minmax(75px,1fr) 1fr 30px}.result-top{grid-template-columns:1fr}.result-kpi:first-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}
+
+</style>
+<style id="sigedt-azure">
+@media screen {
+:root{--ink:#183e62;--muted:#486985;--glass:rgba(255,255,255,.61);--shadow:0 12px 36px #3c79b31b;--teal:#237bc3;--cyan:#83d7ff}
+body{background:radial-gradient(ellipse at 8% 10%,#b5dcff 0,transparent 42%),radial-gradient(ellipse at 90% 15%,#bdeeff 0,transparent 43%),radial-gradient(ellipse at 65% 90%,#c4d6ff 0,transparent 48%),linear-gradient(145deg,#f2faff,#dcecff);background-attachment:fixed}
+.sidebar{background:linear-gradient(155deg,#eaf8ffeb,#b5dfffbb 55%,#d4e8ffdf);color:#173f66;border:1px solid #fff;box-shadow:0 18px 48px #3277b32b,inset 0 1px 2px white;backdrop-filter:blur(32px) saturate(160%)}
+.logo b,.sidebar-bottom b{color:#174a77}.logo small,.side-label,.sidebar-bottom small{color:#426b8e}.logo-icon{color:white;background:linear-gradient(145deg,#66c9ff,#287bc7);box-shadow:0 8px 20px #378cd24d,inset 0 1px 2px white}.nav{color:#24547d;border:1px solid transparent;transition:background .25s,transform .25s,box-shadow .25s}.nav:hover{color:#174a77;background:#ffffff9c;transform:translateX(2px)}.nav.active{color:#114d84;background:linear-gradient(120deg,#ffffffed,#d6efff9c);border:1px solid white;box-shadow:inset 3px 0 #3495e6,0 5px 16px #3c84c52b}.sidebar-bottom{border-color:#ffffffb0}
+.topbar{background:linear-gradient(115deg,#ffffffb8,#e5f4ff99);box-shadow:0 8px 28px #407fb51c,inset 0 1px 1px white}.welcome,.method-hero,.result-kpi.dark{background:radial-gradient(ellipse at 85% 0%,#b9f0ff99,transparent 52%),linear-gradient(125deg,#246cae,#368bce 58%,#69bce9);box-shadow:0 22px 48px #347ab83b,inset 0 1px 2px #ffffffa0;position:relative;isolation:isolate;overflow:hidden}.welcome::before,.method-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 35px,#ffffff09 36px 37px),radial-gradient(circle at 80% 85%,#c8f4ff55,transparent 36%)}.welcome h1 em{color:#d1f5ff}.welcome .overline{color:#e3f7ff}.welcome p{color:#fff}.welcome-art .orb1{background:#b8eaff25;border-color:#e1f7ff80;box-shadow:0 0 0 18px #d7f4ff13,0 0 0 36px #d7f4ff0d}.welcome-art .orb2{border-color:#ffffff8c;animation:azurePulse 7s ease-in-out infinite}.art-card{background:linear-gradient(145deg,#ffffffef,#d9efffdc);box-shadow:0 20px 50px #14548b45,inset 0 1px 2px white}.mini-bars i{background:linear-gradient(#83d9ff,#347fce)}
+.stat,.action-card,.form-card,.variable-card,.result-card,.result-kpi:not(.dark),.history-item,.dimension-card,.compare-pick,.compare-kpi,.compare-table-wrap,.evolution-toolbar,.publication-form,.publication-card,.evolution-kpi{background:linear-gradient(145deg,#ffffffc9,#e9f5ff83);box-shadow:var(--shadow),inset 0 1px 1px white;border-color:#fff;transition:box-shadow .3s,transform .3s,border-color .3s}.stat:hover,.action-card:hover,.dimension-card:hover,.publication-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px #397cb62b,inset 0 1px 1px white}.btn-primary,.install{background:linear-gradient(125deg,#236db8,#368ed1);color:white;box-shadow:0 7px 18px #287cc73b,inset 0 1px 1px #ffffff70}.btn-primary:hover,.install:hover{filter:brightness(1.07)}.btn-outline,.btn-light{color:#205c91}.tag,.dim-number,.heading-icon,.step.active b,.note-symbol{background:#d7edff;color:#2366a0}.overline,.action-card span,.step.active{color:#246ca8}.progress i{background:linear-gradient(90deg,#388bda,#78cfff)}.bottom-note,.method-warning,.compare-help,.publication-note{background:#e5f4ffb0;border-color:#ffffff}.form-grid input:focus,.variable-card input:focus,.variable-card select:focus{border-color:#529de1;box-shadow:0 0 0 3px #529de12b}.form-footer{background:#eff8ffce}.page.active{animation:azureEnter .48s cubic-bezier(.2,.8,.2,1) both}.page.active .stats .stat{animation:azureEnter .55s both}.page.active .stats .stat:nth-child(2){animation-delay:.06s}.page.active .stats .stat:nth-child(3){animation-delay:.12s}.page.active .stats .stat:nth-child(4){animation-delay:.18s}
+@keyframes azureEnter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes azurePulse{50%{transform:scale(1.1);opacity:.65}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+}
+</style>
 </head>
 <body>
 <aside class="sidebar">
@@ -139,7 +171,7 @@ window.__sigedtNavigate = function(id) {
 <main>
 <section id="dashboard" class="page active">
   <div class="welcome"><div><div class="overline">SISTEMA DE GESTIÓN Y EVALUACIÓN DEL DESARROLLO TURÍSTICO</div><h1>Evalúa. Comprende.<br><em>Transforma destinos.</em></h1><p>Una herramienta para convertir evidencia territorial en decisiones de gestión.</p><button class="btn-light" onclick="return window.__sigedtNavigate(&quot;evaluation&quot;)">＋ Iniciar evaluación</button></div><div class="welcome-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="art-card"><div class="art-top">TOURISM DEVELOPMENT <span>● LIVE</span></div><div class="art-score">8<span>/16</span></div><div class="art-caption">Variables del modelo</div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-foot">8 DIMENSIONES · 3 FASES</div></div></div></div>
-  <div class="stats"><div class="stat"><div class="stat-icon blue">◎</div><div><small>ESTRUCTURA DEL MODELO</small><strong>17 <span>indicadores ponderados</span></strong></div></div><div class="stat"><div class="stat-icon purple">◈</div><div><small>DIMENSIONES</small><strong>08 <span>ámbitos de análisis</span></strong></div></div><div class="stat"><div class="stat-icon orange">⇧</div><div><small>CLASIFICACIÓN</small><strong>03 <span>fases de desarrollo</span></strong></div></div><div class="stat"><div class="stat-icon green">▤</div><div><small>EVALUACIONES LOCALES</small><strong id="countSaved">00 <span>registradas</span></strong></div></div></div>
+  <div class="stats"><div class="stat"><div class="stat-icon blue">◎</div><div><small>ESTRUCTURA DEL MODELO</small><strong>17 <span>indicadores ponderados</span></strong></div></div><div class="stat"><div class="stat-icon purple">◈</div><div><small>DIMENSIONES</small><strong>08 <span>ámbitos de análisis</span></strong></div></div><div class="stat"><div class="stat-icon orange">⇧</div><div><small>CLASIFICACIÓN</small><strong>03 <span>fases de desarrollo</span></strong></div></div><div class="stat"><div class="stat-icon green">▤</div><div><small>EVALUACIONES DISPONIBLES</small><strong id="countSaved">00 <span>registradas</span></strong></div></div></div>
   <div class="section-title"><div><div class="overline">COMIENZA AQUÍ</div><h2>Centro de evaluación</h2><p>Selecciona una acción para trabajar con el modelo.</p></div></div>
   <div class="action-cards">
    <button class="action-card" onclick="return window.__sigedtNavigate(&quot;evaluation&quot;)"><div class="action-icon teal">✎</div><b>Evaluar un destino</b><p>Registra los datos, evidencias y valoración de las 16 variables.</p><span>Crear evaluación <strong>→</strong></span></button>
@@ -163,11 +195,11 @@ window.__sigedtNavigate = function(id) {
  <div class="page-heading"><div><div class="overline">MÓDULO 02 / RESULTADOS</div><h1>Diagnóstico del destino</h1><p>Lectura integrada de las variables y dimensiones evaluadas.</p></div><div class="report-actions"><button id="exportExcel" class="btn-outline">▦ Descargar Excel</button><button id="print" class="btn-primary">↓ Descargar PDF</button></div></div><div id="report"></div>
 </section>
 <section id="history" class="page">
- <div class="page-heading"><div><div class="overline">MÓDULO 03 / SEGUIMIENTO</div><h1>Historial de destinos</h1><p>Evaluaciones almacenadas localmente en este dispositivo.</p></div><div><button id="importData" class="btn-outline">Importar respaldo JSON</button> <button id="exportData" class="btn-outline">Exportar base JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div><div id="savedList" class="history-list"></div>
+ <div class="page-heading"><div><div class="overline">MÓDULO 03 / SEGUIMIENTO</div><h1>Historial de destinos</h1><p>Evaluaciones completas en la nube al iniciar sesión; respaldos locales y registros incompletos identificados por separado.</p></div><div><button id="importData" class="btn-outline">Importar respaldo JSON</button> <button id="exportData" class="btn-outline">Exportar base JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div><div id="savedList" class="history-list"></div>
 </section>
 <section id="comparison" class="page">
  <div class="page-heading"><div><div class="overline">MÓDULO 04 / ANÁLISIS COMPARATIVO</div><h1>Comparación de destinos</h1><p>Contrasta evaluaciones guardadas, períodos y perfiles multidimensionales.</p></div><span class="tag">INDD · 8 DIMENSIONES · 17 INDICADORES</span></div>
- <div class="compare-help"><b>Cómo funciona:</b> selecciona al menos dos evaluaciones del historial local. Puedes comparar destinos diferentes o el mismo destino en períodos distintos. La comparación utiliza los INDD calculados y las valoraciones de los 17 indicadores guardadas en cada evaluación.</div>
+ <div class="compare-help"><b>Cómo funciona:</b> selecciona al menos dos evaluaciones del historial disponible. Puedes comparar destinos diferentes o el mismo destino en períodos distintos. La comparación utiliza los INDD calculados y las valoraciones de los 17 indicadores guardadas en cada evaluación.</div>
  <div id="comparisonChoices"></div>
  <div class="compare-toolbar"><button id="runComparison" class="btn-primary">Comparar evaluaciones →</button><button id="exportComparison" class="btn-outline" disabled>▦ Descargar comparación Excel</button><button id="printComparison" class="btn-outline" disabled>↓ Descargar comparación PDF</button></div>
  <div id="comparisonOutput"></div>
@@ -204,7 +236,7 @@ window.__sigedtNavigate = function(id) {
   <p>Repositorio de publicaciones vinculadas con la investigación doctoral y el desarrollo del procedimiento de evaluación.</p></div>
   <span class="tag">PUBLICACIONES ASOCIADAS</span>
  </div>
- <div class="publication-note"><b>Sobre este apartado.</b> Registra aquí los artículos publicados que se relacionan con la tesis. Cada ficha puede incluir una síntesis elaborada para consulta, datos bibliográficos y un enlace al texto publicado, DOI o repositorio. La información se almacena localmente en este navegador.</div>
+ <div class="publication-note"><b>Sobre este apartado.</b> Registra aquí los artículos publicados que se relacionan con la tesis. Cada ficha puede incluir una síntesis elaborada para consulta, datos bibliográficos y un enlace al texto publicado, DOI o repositorio. Las publicaciones del repositorio se consultan desde Supabase.</div>
  <div class="publication-toolbar">
   <button id="addPublication" class="btn-primary">＋ Añadir artículo</button>
   <button id="exportPublications" class="btn-outline">↓ Exportar listado CSV</button>
@@ -267,7 +299,7 @@ async function onAuthChanged(session){
  const av=document.querySelector(".user-avatar");if(av)av.textContent=currentUser?(currentUser.email||"YH").slice(0,2).toUpperCase():"YH";
  setCloudStatus(currentUser?"Conectado · "+(currentUser.email||"usuario"):"Consulta pública · sin sesión",true);
  if(currentUser){await loadCloudEvaluations();}
- else {cloudEvaluations=[];renderHistory();updateCount();}
+ else {cloudEvaluations=[];incompleteEvaluations=[];renderHistory();updateCount();}
  await loadCloudPublications();
 }
 async function initCloud(){
@@ -285,44 +317,33 @@ function evaluationToCloud(r){
  };
 }
 async function saveEvaluationCloud(r){
- if(!sb||!currentUser) return {ok:false,reason:"login"};
+ if(!sb||!currentUser)return {ok:false,error:"Inicia sesión"};
  try{
-  const {data:dest,error:de}=await sb.from("destinos").insert({
-   nombre:r.destination,provincia:null,territorio:r.territory,descripcion:"Registrado desde SIGEDT-CUBA",es_publico:false
-  }).select("id").single();
-  if(de) throw de;
-  const {data:ev,error:ee}=await sb.from("evaluaciones").insert({
-   destino_id:dest.id,periodo:String(r.period||"Sin período"),responsable:currentUser.id,
-   estado:"borrador",indd:r.total,fase:r.phase,observaciones:JSON.stringify({
-    responsible:r.responsible,date:r.date,items:r.items,rows:r.rows,dimres:r.dimres
-   })
-  }).select("id").single();
-  if(ee) throw ee;
-  const {data:catalog,error:ie}=await sb.from("indicadores").select("id,codigo,indicador,ponderacion").eq("activo",true);
-  if(ie) throw ie;
-  const rows=(r.rows||[]).map((row,i)=>{
-   const cat=catalog.find(c=>c.indicador===row.indicator);
-   if(!cat) return null;
-   return {evaluacion_id:ev.id,indicador_id:cat.id,valor_observado:row.observed||"",valoracion:row.score,ponderacion_aplicada:row.weight,contribucion:row.contribution,fuente:row.source||""};
-  }).filter(Boolean);
-  const {error:re}=await sb.from("resultados_indicadores").insert(rows);
-  if(re) throw re;
-  return {ok:true,id:ev.id};
- }catch(e){console.error("SIGEDT cloud save",e);return {ok:false,error:e.message||String(e)};}
+ const {data:catalog,error:ce}=await sb.from("indicadores").select("codigo,indicador,ponderacion").eq("activo",true);if(ce)throw ce;
+ const used=new Set();
+ const payload=r.rows.map(row=>{const matches=catalog.filter(c=>c.indicador===row.indicator);if(matches.length!==1||Math.abs(Number(matches[0].ponderacion)-row.weight)>1e-8||used.has(matches[0].codigo))throw Error("Catálogo incompatible: "+row.indicator);used.add(matches[0].codigo);return {codigo:matches[0].codigo,valoracion:row.score,valor_observado:row.observed,fuente:row.source};});
+ const {data,error}=await sb.rpc("sigedt_guardar_evaluacion",{p_nombre:r.destination,p_territorio:r.territory,p_periodo:String(r.period),p_resultados:payload,p_observaciones:JSON.stringify({responsible:r.responsible,date:r.date})});if(error)throw error;
+ if(!data?.exito||data.indicadores_guardados!==17||Math.abs(Number(data.indd)-r.total)>1e-8||Number(data.fase)!==r.phase)throw Error("Respuesta del servidor inconsistente; revisa el historial antes de reintentar");
+ return {ok:true,id:data.evaluacion_id};
+ }catch(e){return {ok:false,error:e.message||String(e)};}
 }
+let incompleteEvaluations=[];
 async function loadCloudEvaluations(){
  if(!sb||!currentUser)return;
+ const uid=currentUser.id;
  try{
-  const {data,error}=await sb.from("evaluaciones")
-   .select("id,periodo,indd,fase,observaciones,created_at,destinos(nombre,territorio)")
-   .order("created_at",{ascending:false});
-  if(error)throw error;
-  cloudEvaluations=(data||[]).map(e=>{
-   let extra={};try{extra=JSON.parse(e.observaciones||"{}");}catch(_){}
-   return {...extra,destination:e.destinos?.nombre||"Destino",territory:e.destinos?.territorio||"",period:e.periodo,total:Number(e.indd),phase:e.fase,date:extra.date||e.created_at,_cloudId:e.id};
-  });
-  renderHistory();updateCount();
- }catch(e){console.error(e);setCloudStatus("Error al cargar evaluaciones",false);}
+ const {data,error}=await sb.from("evaluaciones").select("id,periodo,indd,fase,observaciones,created_at,destinos(nombre,territorio),resultados_indicadores(valor_observado,valoracion,ponderacion_aplicada,contribucion,fuente,indicadores(indicador))").order("created_at",{ascending:false});if(error)throw error;
+ if(currentUser?.id!==uid)return;
+ cloudEvaluations=[];incompleteEvaluations=[];
+ for(const e of data||[]){let extra={};try{extra=JSON.parse(e.observaciones||"{}")||{};}catch(_){}
+ const base={destination:e.destinos?.nombre||"Destino",territory:e.destinos?.territorio||"",period:e.periodo,responsible:extra.responsible||"",date:extra.date||e.created_at,_cloudId:e.id};
+ const rr=e.resultados_indicadores||[],items={};let valid=rr.length===17;
+ allIndicators.forEach((ind,i)=>{const m=rr.filter(x=>x.indicadores?.indicador===ind.indicator);if(m.length!==1||![1,2,3].includes(Number(m[0].valoracion))||Math.abs(Number(m[0].ponderacion_aplicada)-ind.weight)>1e-8||Math.abs(Number(m[0].contribucion)-ind.weight*Number(m[0].valoracion))>1e-8){valid=false;return;}items["ind"+i]={score:String(m[0].valoracion),value:m[0].valor_observado||"",source:m[0].fuente||""};});
+ if(valid){const r=calculate({...base,items});if(Math.abs(r.total-Number(e.indd))<1e-8&&r.phase===Number(e.fase)){cloudEvaluations.push(r);continue;}}
+ incompleteEvaluations.push({...base,count:rr.length});
+ }
+ renderHistory();updateCount();
+ }catch(e){console.error(e);setCloudStatus("Error al cargar evaluaciones: "+e.message,false);}
 }
 async function loadCloudPublications(){
  if(!sb)return;
@@ -416,7 +437,7 @@ function progress(){let n=allIndicators.filter((v,i)=>state["ind"+i]?.score).len
 function getPhase(ind,i){return Number(state["ind"+i]?.score||0);}
 function calculate(data){
  let rows=allIndicators.map((ind,i)=>({...ind,id:"ind"+i,score:Number(data.items["ind"+i]?.score||0),observed:data.items["ind"+i]?.value||"",source:data.items["ind"+i]?.source||"",contribution:Number(data.items["ind"+i]?.score||0)*ind.weight}));
- let total=rows.reduce((a,r)=>a+r.contribution,0);
+ let total=Math.round(rows.reduce((a,r)=>a+r.contribution,0)*1000)/1000;
  let phase=total<24.658?1:total<34.522?2:3;
  let dimres=dims.map(([name])=>{let rs=rows.filter(r=>r.dimension===name);let w=rs.reduce((a,r)=>a+r.weight,0);return {name,score:rs.reduce((a,r)=>a+r.contribution,0)/w,contribution:rs.reduce((a,r)=>a+r.contribution,0),weight:w};});
  return {...data,rows,total,phase,dimres,weak:rows.filter(r=>r.score===1),strong:rows.filter(r=>r.score===3)};
@@ -425,8 +446,8 @@ function analyze(){
  let missing=allIndicators.filter((v,i)=>!state["ind"+i]?.score);
  if(missing.length){alert(`Completa la valoración de los ${missing.length} indicador(es) pendientes. Son necesarios los 17 para calcular el INDD.`);return;}
  let data={destination:document.getElementById("destination").value.trim()||"Destino sin nombre",territory:document.getElementById("territory").value,period:document.getElementById("period").value,responsible:document.getElementById("responsible").value,items:JSON.parse(JSON.stringify(state)),date:new Date().toISOString()};
- let r=calculate(data);latest=r;let list=JSON.parse(localStorage.getItem("sigedtCuba")||"[]");list.unshift(r);localStorage.setItem("sigedtCuba",JSON.stringify(list));renderReport(r);go("results");updateCount();
- if(currentUser){saveEvaluationCloud(r).then(x=>{if(x.ok){setCloudStatus("Evaluación guardada en la nube",true);loadCloudEvaluations();}else{setCloudStatus("No se guardó en la nube",false);alert("El diagnóstico se calculó y quedó en este dispositivo, pero no pudo guardarse en Supabase: "+x.error);}});}
+ if(!document.getElementById("destination").value.trim()||!data.territory.trim()||!data.period.trim()){alert("Completa destino, territorio y período.");return;} let r=calculate(data);latest=r;let list=JSON.parse(localStorage.getItem("sigedtCuba")||"[]");list.unshift(r);localStorage.setItem("sigedtCuba",JSON.stringify(list));renderReport(r);go("results");updateCount();
+ if(currentUser){saveEvaluationCloud(r).then(x=>{if(x.ok){markSynced(r,x.id);setCloudStatus("Evaluación guardada en la nube",true);loadCloudEvaluations();}else{setCloudStatus("No se guardó en la nube",false);alert("El diagnóstico se calculó y quedó en este dispositivo, pero no pudo guardarse en Supabase: "+x.error);}});}
  else {alert("El diagnóstico se calculó y quedó guardado en este dispositivo. Inicia sesión para guardarlo también en la nube.");}
 }
 function renderReport(r){
@@ -447,8 +468,13 @@ function renderReport(r){
  <div class="result-card table-wrap"><h3>Desglose reproducible del INDD</h3><p style="font-size:10px;color:#8292a0">Destino: <b>${esc(r.destination)}</b> · Territorio: ${esc(r.territory)} · Período: ${esc(r.period)} · Responsable: ${esc(r.responsible)}</p><table><thead><tr><th>Variable</th><th>Indicador</th><th>V</th><th>P</th><th>V × P</th><th>Dato observado</th><th>Fuente</th></tr></thead><tbody>${r.rows.map(v=>`<tr><td>${esc(v.variable)}</td><td>${esc(v.indicator)}</td><td>${v.score}</td><td>${v.weight.toFixed(3).replace(".",",")}</td><td><b>${v.contribution.toFixed(3).replace(".",",")}</b></td><td>${esc(v.observed)}</td><td>${esc(v.source)}</td></tr>`).join("")}<tr><th colspan="4" align="right">INDD TOTAL</th><th>${r.total.toFixed(3).replace(".",",")}</th><th colspan="2">${phaseName(r.phase)}</th></tr></tbody></table></div>
  <div class="method-warning"><b>Interpretación</b><p>El INDD calculado aplica la matriz de 17 indicadores y sus ponderaciones TOPSIS. La valoración ordinal de cada indicador debe estar respaldada por el dato observado y la fuente consignada. Los rangos se aplican tal como aparecen en la matriz metodológica suministrada.</p></div>`;
 }
-function renderHistory(){let arr=currentUser?cloudEvaluations:JSON.parse(localStorage.getItem("sigedtCuba")||"[]"),el=document.getElementById("savedList");if(!arr.length){el.innerHTML='<div class="empty-state">Todavía no hay evaluaciones guardadas.<br>Inicia una nueva evaluación para comenzar el historial.</div>';return;}el.innerHTML=arr.map((r,i)=>`<div class="history-item"><div><b>${esc(r.destination)}</b><small>${esc(r.territory)} · ${esc(r.period)} · INDD ${Number(r.total).toFixed(3).replace(".",",")} · ${phaseName(r.phase)}</small></div><button onclick="viewSaved(${i})">Abrir diagnóstico →</button></div>`).join("");}
-window.viewSaved=i=>{let r=(currentUser?cloudEvaluations:JSON.parse(localStorage.getItem("sigedtCuba")||"[]"))[i];if(r){renderReport(r);go("results");}};
+function localEvaluations(){try{return JSON.parse(localStorage.getItem("sigedtCuba")||"[]");}catch(_){return [];}}
+function markSynced(r,id){const list=localEvaluations();for(const x of list){if(x.date===r.date&&x.destination===r.destination&&x.period===r.period)x._cloudId=id;}localStorage.setItem("sigedtCuba",JSON.stringify(list));}
+const syncing=new Set();
+window.retryLocal=async i=>{const r=localEvaluations()[i];if(!r||!currentUser||syncing.has(r.date))return; if(!confirm("Enviar esta evaluación a Supabase sin sobrescribir registros existentes?"))return;syncing.add(r.date);try{const x=await saveEvaluationCloud(calculate(r));if(x.ok){markSynced(r,x.id);await loadCloudEvaluations();}else alert(x.error);}catch(e){alert(e.message);}finally{syncing.delete(r.date);}};
+function renderHistory(){const arr=getSavedEvaluations(),el=document.getElementById("savedList");el.innerHTML=arr.map((r,i)=>`<div class="history-item"><div><b>${esc(r.destination)}</b><small>${esc(r.territory)} · ${esc(r.period)} · INDD ${Number(r.total).toFixed(3)} · ${phaseName(r.phase)}</small></div><button onclick="viewSaved(${i})">Abrir diagnóstico →</button></div>`).join("")||'<div class="empty-state">No hay evaluaciones completas.</div>';
+ if(currentUser){el.innerHTML+=incompleteEvaluations.map(r=>`<div class="history-item"><div><b>${esc(r.destination)} · ${esc(r.period)}</b><small>Registro incompleto o inconsistente · ${r.count}/17 resultados · excluido del análisis</small></div></div>`).join("");el.innerHTML+=localEvaluations().map((r,i)=>r._cloudId?"":`<div class="history-item"><div><b>${esc(r.destination)} · ${esc(r.period)}</b><small>Respaldo local sin confirmación de sincronización</small></div><button onclick="retryLocal(${i})">Reintentar envío</button></div>`).join("");}}
+window.viewSaved=i=>{const r=getSavedEvaluations()[i];if(r){renderReport(r);go("results");}};
 function updateCount(){let a=currentUser?cloudEvaluations:JSON.parse(localStorage.getItem("sigedtCuba")||"[]");let c=document.getElementById("countSaved");if(c)c.innerHTML=`${String(a.length).padStart(2,"0")} <span>registradas</span>`;}
 
 let comparisonSelection=[];
@@ -523,7 +549,7 @@ document.getElementById("print").onclick=()=>{
 };
 document.getElementById("exportExcel").onclick=exportExcel;
 document.getElementById("demo").onclick=()=>{document.getElementById("destination").value="Destino de demostración";document.getElementById("period").value="Caso ficticio";allIndicators.forEach((v,i)=>{let score=[2,1,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2][i];state["ind"+i]={score:String(score),value:"Dato ficticio de demostración",source:"Ejemplo de prueba (no real)"};let root=document.querySelector(`[data-id="ind${i}"][data-field="score"]`);if(root)root.value=score;let a=document.querySelector(`[data-id="ind${i}"][data-field="value"]`);if(a)a.value="Dato ficticio de demostración";let b=document.querySelector(`[data-id="ind${i}"][data-field="source"]`);if(b)b.value="Ejemplo de prueba";});progress();};
-document.getElementById("exportData").onclick=()=>{let blob=new Blob([localStorage.getItem("sigedtCuba")||"[]"],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SIGEDT_CUBA_historial.json";a.click();URL.revokeObjectURL(a.href);};
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(currentUser?[...cloudEvaluations,...localEvaluations().filter(r=>!r._cloudId)]:localEvaluations())],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SIGEDT_CUBA_historial.json";a.click();URL.revokeObjectURL(a.href);};
 document.getElementById("importData").onclick=()=>document.getElementById("importFile").click();document.getElementById("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const incoming=JSON.parse(rd.result);if(!Array.isArray(incoming))throw new Error("Formato no válido");const current=JSON.parse(localStorage.getItem("sigedtCuba")||"[]");localStorage.setItem("sigedtCuba",JSON.stringify([...incoming,...current]));renderHistory();updateCount();alert(`Se importaron ${incoming.length} evaluaciones. Revisa posibles duplicados.`);}catch(err){alert("No se pudo importar el archivo JSON: "+err.message);}e.target.value="";};rd.readAsText(f);};
 document.getElementById("runComparison").onclick=runComparison;document.getElementById("runEvolution").onclick=runEvolution;document.getElementById("exportEvolution").onclick=exportEvolution;document.getElementById("printEvolution").onclick=()=>{if(evolutionSeries.length<2){alert("Primero genera la evolución temporal.");return;}document.body.classList.add("print-evolution");window.print();};window.addEventListener("afterprint",()=>document.body.classList.remove("print-evolution"));document.getElementById("exportComparison").onclick=exportComparison;document.getElementById("printComparison").onclick=()=>{if(comparisonResults.length<2){alert("Primero genera una comparación.");return;}document.body.classList.add("print-comparison");window.print();};window.addEventListener("afterprint",()=>document.body.classList.remove("print-comparison"));
 
