@@ -95,7 +95,7 @@ window.__sigedtNavigate = function(id) {
   document.querySelectorAll(".nav").forEach(function(n) {
     n.classList.toggle("active", n.getAttribute("data-tab") === id);
   });
-  var labels = {dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica"};
+  var labels = {dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica",about:"Acerca de SIGEDT-CUBA"};
   var crumb = document.getElementById("crumb");
   if (crumb) crumb.textContent = labels[id] || id;
   window.scrollTo(0,0);
@@ -145,6 +145,7 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
 @media screen and (min-width:761px) and (max-width:1100px){.form-grid,.variable-card{grid-template-columns:repeat(2,minmax(0,1fr))}.main,main,.page,.result-card{min-width:0}.table-wrap{max-width:100%}}
 @media print{.sidebar{display:none!important}}
 </style>
+<style id="sigedt-about">.about-hero{min-height:0;margin-bottom:20px}.about-hero h1{font-size:clamp(25px,3vw,42px);max-width:850px;line-height:1.2}.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.about-grid h2,.about-detail h2{font-size:21px;line-height:1.4;margin:10px 0}.about-grid p,.about-detail p{line-height:1.65;margin:10px 0}.about-detail{margin-top:16px}.about-detail .btn-primary{margin-top:10px}@media screen and (max-width:760px){.about-grid{grid-template-columns:1fr}main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}}@media screen and (min-width:761px){.sidebar{overflow-y:auto}}</style>
 </head>
 <body>
 <aside class="sidebar">
@@ -157,6 +158,7 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
   <button type="button" class="nav" data-tab="evolution" onclick="return window.__sigedtNavigate(&quot;evolution&quot;)"><i>⌁</i> Evolución temporal</button>
   <button type="button" class="nav" data-tab="method" onclick="return window.__sigedtNavigate(&quot;method&quot;)"><i>◇</i> Modelo científico</button>
   <button type="button" class="nav" data-tab="publications" onclick="return window.__sigedtNavigate(&quot;publications&quot;)"><i>▤</i> Producción científica</button>
+  <button type="button" class="nav" data-tab="about" onclick="return window.__sigedtNavigate(&quot;about&quot;)"><i>ⓘ</i> Acerca de</button>
   <div class="sidebar-bottom"><div class="avatar">YH</div><div><b>Área de evaluación</b><small>Prototipo académico v0.2</small></div></div>
 </aside>
 <div class="main">
@@ -267,6 +269,14 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
   <div class="publication-actions"><button id="cancelPublication" class="btn-outline" type="button">Cancelar</button><button id="savePublication" class="btn-primary" type="button">Guardar publicación</button></div>
  </div>
  <div id="publicationList" class="publication-list"></div>
+</section>
+
+<section id="about" class="page">
+ <div class="page-heading"><div><div class="overline">IDENTIDAD ACADÉMICA / INVESTIGACIÓN DOCTORAL</div><h1>Acerca de SIGEDT-CUBA</h1><p>Fundamento científico, autoría y créditos académicos.</p></div><span class="tag">No. 152.04.2023</span></div>
+ <div class="welcome about-hero"><div><div class="overline">FACULTAD DE TURISMO · UNIVERSIDAD DE LA HABANA</div><h1>Modelo de evaluación de desarrollo de los destinos turísticos cubanos</h1><p>SIGEDT-CUBA · Sistema de Gestión y Evaluación del Desarrollo Turístico</p></div></div>
+ <div class="about-grid"><article class="result-card"><div class="overline">AUTOR</div><h2>Doctorando Yoan Hernández Flores</h2><p>Facultad de Turismo. Universidad de La Habana.</p></article><article class="result-card"><div class="overline">TUTORES</div><h2>Dr. Ramón Martín Fernández</h2><h2>Dra. Lisandra Torres Hechavarría</h2></article></div>
+ <article class="result-card about-detail"><div class="overline">INVESTIGACIÓN DOCTORAL</div><h2>No. 152.04.2023</h2><p>Procedimiento para la evaluación del nivel de desarrollo de los destinos turísticos.</p><p>El software forma parte de esta investigación doctoral y facilita la aplicación del procedimiento de evaluación mediante 8 dimensiones, 16 variables y 17 indicadores ponderados.</p><button type="button" class="btn-primary" onclick="return window.__sigedtNavigate('method')">Consultar modelo científico →</button></article>
+ <div class="bottom-note about-detail"><b>Créditos y autoría</b><p>Autor: Doctorando Yoan Hernández Flores. Tutores: Dr. Ramón Martín Fernández, Dra. Lisandra Torres Hechavarría. Facultad de Turismo. Universidad de La Habana.</p></div>
 </section>
 
 <script>
@@ -421,7 +431,7 @@ const recommendations={
 "Calidad de los productos/servicios":"Establecer estándares, auditorías de calidad, formación y seguimiento de la experiencia del visitante."
 };
 const state={};let latest=null;
-function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===id));document.getElementById("crumb").textContent=({dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica"})[id]||id;if(id==="history")renderHistory();if(id==="comparison")renderComparisonChoices();if(id==="evolution")renderEvolutionChoices();if(id==="dashboard")updateCount();if(id==="publications"&&window.renderPublications)window.renderPublications();window.scrollTo({top:0,behavior:"smooth"});}
+function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===id));document.getElementById("crumb").textContent=({dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica",about:"Acerca de SIGEDT-CUBA"})[id]||id;if(id==="history")renderHistory();if(id==="comparison")renderComparisonChoices();if(id==="evolution")renderEvolutionChoices();if(id==="dashboard")updateCount();if(id==="publications"&&window.renderPublications)window.renderPublications();window.scrollTo({top:0,behavior:"smooth"});}
 window.go = go;
 document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>go(n.dataset.tab)));
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
