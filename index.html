@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<style>
+/* Fuentes externas opcionales omitidas para garantizar carga local */
+:root{--navy:#102b46;--navy2:#173d5e;--teal:#13a89e;--cyan:#5bc4d0;--ink:#20364a;--muted:#718398;--line:#e3eaf0;--bg:#f4f7fb;--white:#fff;--shadow:0 8px 26px #163a5810}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;font-size:14px}.sidebar{width:248px;position:fixed;inset:0 auto 0 0;background:linear-gradient(180deg,#102b46,#123957);color:#fff;padding:27px 17px;display:flex;flex-direction:column;z-index:5}.logo{display:flex;align-items:center;gap:11px;padding:0 10px 42px}.logo-icon{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#16b8ad,#3e84be);display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 7px 18px #0ab2a455}.logo-icon span{font-size:9px}.logo b{display:block;letter-spacing:2px;font-size:13px}.logo small{display:block;color:#80a0b8;font-size:9px;letter-spacing:2px;margin-top:3px}.side-label{font-size:9px;letter-spacing:1.7px;color:#7391a7;padding:0 13px 12px}.nav{display:flex;align-items:center;gap:13px;color:#a9bdcc;background:none;border:0;border-radius:9px;padding:13px 14px;margin:3px 0;text-align:left;font:600 13px 'DM Sans';cursor:pointer}.nav i{font-style:normal;font-size:18px;width:20px;text-align:center}.nav:hover,.nav.active{background:#ffffff15;color:#fff}.nav.active{box-shadow:inset 3px 0 #24c2b3}.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff20;padding:18px 7px 0;display:flex;align-items:center;gap:10px}.avatar,.user-avatar{border-radius:50%;background:#d8f4f0;color:#137b7b;display:grid;place-items:center;font-size:11px;font-weight:800;width:34px;height:34px}.sidebar-bottom b{font-size:11px}.sidebar-bottom small{display:block;color:#8ba6b8;font-size:10px;margin-top:3px}.main{margin-left:248px;min-height:100vh}.topbar{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 42px;position:sticky;top:0;z-index:4}.crumb{font-size:11px;color:#8b9aab;letter-spacing:.6px}.crumb span{padding:0 9px;color:#c2cbd4}.crumb b{color:#29445a}.top-actions{display:flex;align-items:center;gap:20px}.online{font-size:11px;color:#718398}.online i{display:inline-block;width:7px;height:7px;background:#21b78e;border-radius:50%;margin-right:6px}.user-avatar{background:#e8edf7;color:#395b82}.install{background:#153d5c;color:white;border:0;border-radius:7px;padding:9px 12px}main{max-width:1450px;margin:auto;padding:32px 42px 60px}.page{display:none}.page.active{display:block}.welcome{min-height:300px;border-radius:19px;background:linear-gradient(112deg,#123653 0%,#164c68 55%,#167d83 100%);padding:38px 43px;color:white;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative;box-shadow:0 15px 35px #163d5b20}.overline{font-size:9px;letter-spacing:1.8px;font-weight:800;color:#2c9f9b}.welcome .overline{color:#8ce0d7}.welcome h1,.page-heading h1{font:800 clamp(30px,3.5vw,43px) 'Manrope',sans-serif;letter-spacing:-1.5px;line-height:1.12;margin:14px 0}.welcome h1 em{font-style:normal;color:#68ddd0}.welcome p{color:#c1d7e0;font-size:13px;max-width:460px;margin:0 0 22px}.btn-light{background:#fff;color:#17445d;border:0;padding:12px 17px;border-radius:8px;font-weight:800;cursor:pointer}.welcome-art{width:310px;height:235px;position:relative;display:grid;place-items:center;margin-right:4%}.orb{position:absolute;border-radius:50%;filter:blur(1px)}.orb1{width:225px;height:225px;background:#45c5b31c;border:1px solid #80e3d12e}.orb2{width:165px;height:165px;border:1px solid #ffffff32}.art-card{width:210px;background:#ffffffed;color:#24475c;border-radius:13px;padding:17px 19px;box-shadow:0 15px 50px #001b2e50;z-index:1;transform:rotate(3deg)}.art-top{font-size:7px;letter-spacing:1px;font-weight:800}.art-top span{float:right;color:#20a98f}.art-score{font:800 46px Manrope;margin-top:14px}.art-score span{font-size:15px;color:#91a2ae}.art-caption{font-size:9px;color:#71899a}.mini-bars{display:flex;gap:5px;align-items:end;height:36px;margin-top:13px}.mini-bars i{width:14px;background:linear-gradient(#48c6b6,#438bb6);border-radius:3px 3px 0 0;height:var(--h,70%)}.mini-bars i:nth-child(2n){height:90%}.mini-bars i:nth-child(3n){height:45%}.art-foot{border-top:1px solid #e5ecef;margin-top:13px;padding-top:9px;font-size:7px;letter-spacing:1px;color:#78909e}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:19px 0 31px}.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:17px;display:flex;align-items:center;gap:13px;box-shadow:var(--shadow)}.stat-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:19px}.blue{background:#e6f3fb;color:#3385b3}.purple{background:#f0eafe;color:#8566c5}.orange{background:#fff1e4;color:#d28b42}.green{background:#e3f7ef;color:#35a77d}.stat small{font-size:8px;color:#8292a1;letter-spacing:1px;font-weight:800}.stat strong{display:block;font:800 22px Manrope;margin-top:3px}.stat strong span{font:500 10px 'DM Sans';color:#7b8b9a}.section-title{display:flex;align-items:end;justify-content:space-between;margin:22px 0 15px}.section-title h2{font:800 22px Manrope;margin:5px 0}.section-title p,.page-heading p{color:#8090a0;font-size:12px;margin:4px 0}.action-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.action-card{text-align:left;background:#fff;border:1px solid var(--line);border-radius:13px;padding:21px;cursor:pointer;box-shadow:var(--shadow);transition:.2s}.action-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #153b5719}.action-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;margin-bottom:16px}.teal{background:#e2f7f4;color:#139f93}.violet{background:#f0eaff;color:#8768c6}.amber{background:#fff2df;color:#c58a39}.action-card b{font:800 15px Manrope}.action-card p{color:#8090a0;line-height:1.6;font-size:11px;min-height:38px}.action-card span{color:#198c89;font-size:11px;font-weight:800}.action-card span strong{float:right;font-size:17px}.bottom-note,.method-warning{display:flex;gap:13px;background:#eaf5f8;border:1px solid #d7e9ed;padding:16px 18px;border-radius:10px;margin-top:20px}.note-symbol{background:#d3edf0;color:#247f8a;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;font-weight:800;flex-shrink:0}.bottom-note b{font-size:12px}.bottom-note p,.method-warning p{font-size:11px;color:#637b89;margin:4px 0 0;line-height:1.55}.page-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:25px}.page-heading h1{font-size:34px;color:#183b56;margin:7px 0}.tag{background:#e4f3f3;color:#178e8b;border-radius:20px;padding:8px 12px;font-size:9px;letter-spacing:1px;font-weight:800}.stepper{display:flex;align-items:center;gap:12px;margin:0 auto 22px;max-width:610px}.step{display:flex;align-items:center;gap:8px;color:#a2afba;font-size:10px;font-weight:700;white-space:nowrap}.step b{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e4eaf0;color:#718398}.step.active{color:#188f8d}.step.active b{background:#dff5f1;color:#138f88}.step-line{height:1px;background:#dce5eb;flex:1}.form-card,.variable-card{background:white;border:1px solid var(--line);border-radius:13px;padding:21px;margin-bottom:16px;box-shadow:var(--shadow)}.card-heading{display:flex;align-items:center;gap:12px;margin-bottom:17px}.heading-icon{width:33px;height:33px;border-radius:9px;background:#e5f5f3;color:#159b91;display:grid;place-items:center;font-weight:800}.card-heading h3{font:800 15px Manrope;margin:0}.card-heading p{font-size:10px;color:#8796a4;margin:4px 0 0}.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.form-grid label,.variable-card label{font-size:10px;font-weight:800;color:#667d8d}.form-grid input,.variable-card input,.variable-card select{display:block;width:100%;margin-top:7px;border:1px solid #dce5eb;border-radius:7px;padding:11px 10px;font:500 11px 'DM Sans';color:#28465a;background:#fbfcfd;outline:none}.form-grid input:focus,.variable-card input:focus,.variable-card select:focus{border-color:#43b8ae;box-shadow:0 0 0 3px #43b8ae19}.compact{margin-top:28px}.compact h2{font-size:20px}.btn-outline{background:#fff;border:1px solid #d5e1e7;color:#3b687d;border-radius:7px;padding:10px 13px;font-weight:700;font-size:10px;cursor:pointer}.dim-header{display:flex;align-items:center;gap:10px;margin:22px 0 9px}.dim-number{width:26px;height:26px;border-radius:8px;background:#dff3f1;color:#188e88;display:grid;place-items:center;font-size:10px;font-weight:800}.dim-header h3{font:800 13px Manrope;margin:0;color:#23475e}.dim-header small{display:block;color:#8b9aa7;font-size:9px;margin-top:2px}.variable-card{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.15fr;gap:13px;align-items:center;padding:13px 16px;margin-bottom:7px;border-radius:9px}.var-name{font-weight:800;font-size:11px;color:#28465a}.var-name small{display:block;color:#9aa7b2;font-size:9px;font-weight:500;margin-top:3px}.variable-card label{font-size:9px}.variable-card input,.variable-card select{padding:9px;margin-top:5px;font-size:10px}.form-footer{position:sticky;bottom:0;background:#ffffffed;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-top:18px;box-shadow:0 -5px 25px #173d5b0b}.form-footer b{font-size:10px}.progress{width:200px;height:5px;background:#e8eef2;border-radius:8px;margin-top:7px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:#18a99c;transition:.2s}.btn-primary{border:0;border-radius:8px;background:linear-gradient(110deg,#147e86,#1c9e99);color:white;padding:12px 17px;font:800 11px 'DM Sans';cursor:pointer;box-shadow:0 5px 13px #188f8c2a}.btn-primary span{margin-left:12px}.result-top{display:grid;grid-template-columns:1.4fr repeat(2,1fr);gap:13px;margin-bottom:16px}.result-kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.result-kpi.dark{background:linear-gradient(120deg,#153a58,#177e82);color:#fff}.result-kpi small{display:block;color:#8294a3;font-size:9px;letter-spacing:1px;font-weight:800}.result-kpi.dark small{color:#b9e5df}.result-kpi strong{display:block;font:800 22px Manrope;margin-top:7px}.result-kpi.dark strong{font-size:20px}.result-kpi span{font-size:10px;color:#91a2af}.result-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:15px}.result-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px}.result-card h3{font:800 14px Manrope;margin:0 0 14px}.dim-bar{display:grid;grid-template-columns:150px 1fr 35px;gap:9px;align-items:center;margin:12px 0;font-size:10px}.track{height:8px;border-radius:9px;background:#edf1f5;overflow:hidden}.track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#18a89e,#66c9bb)}.priority{padding:11px 13px;background:#fff8ed;border-left:3px solid #e5a64b;border-radius:6px;margin:8px 0;font-size:10px;line-height:1.5}.priority b{display:block;color:#76501d;margin-bottom:3px}.good{background:#edf8f4;border-left-color:#45b58d}.table-wrap{overflow:auto;margin-top:15px}table{border-collapse:collapse;width:100%;font-size:10px}th{text-align:left;color:#7d8d9a;background:#f5f8fa;padding:9px}td{border-top:1px solid #edf1f4;padding:9px}.history-item{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin:9px 0;display:flex;align-items:center;justify-content:space-between}.history-item b{font-size:13px}.history-item small{display:block;color:#8999a7;margin-top:5px}.history-item button{border:0;background:#e7f4f2;color:#168c86;padding:8px 12px;border-radius:7px;font-weight:800;cursor:pointer}.empty-state{padding:35px;text-align:center;background:white;border:1px dashed #d4e0e7;border-radius:12px;color:#8393a0}.method-hero{background:linear-gradient(110deg,#153b58,#167b80);color:white;border-radius:15px;padding:28px 32px;display:flex;justify-content:space-between;align-items:center}.method-hero h2{font:800 25px Manrope;max-width:520px}.method-hero p{color:#c0d9df;font-size:12px;max-width:600px;line-height:1.7}.method-number{font:800 38px Manrope;text-align:center}.method-number small{display:block;font:700 8px 'DM Sans';letter-spacing:2px;color:#9de0d5}.method-number hr{border:0;border-top:1px solid #ffffff38;margin:12px 0}.dimension-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.dimension-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px}.dimension-card .n{font-size:9px;color:#17a095;font-weight:800;letter-spacing:1px}.dimension-card b{display:block;font:800 12px Manrope;margin:7px 0}.dimension-card p{font-size:10px;color:#81919e;line-height:1.6;margin:0}.method-warning{display:block;background:#fff7e8;border-color:#f1dfbc}.method-warning b{font-size:12px;color:#896125}.method-warning p{color:#826e4e}footer{border-top:1px solid var(--line);padding:18px 42px;color:#98a5b1;font-size:9px}footer span{color:#4b7889;font-weight:800;letter-spacing:1px}
+
+.report-actions{display:flex;gap:10px;align-items:center}
+@media(max-width:760px){.report-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.report-actions button{width:100%}}
+@media print{
+ .report-actions{display:none!important}
+ .page-heading{margin-bottom:12px}
+ #report:before{content:"SIGEDT-CUBA · INFORME TÉCNICO DE EVALUACIÓN";display:block;font:800 18px Arial;color:#173d5e;margin:0 0 12px}
+}
+
+.evolution-toolbar{display:flex;align-items:end;gap:11px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}.evolution-toolbar label{font-size:10px;font-weight:800;color:#667d8d;min-width:230px;flex:1}.evolution-toolbar select{display:block;width:100%;margin-top:6px;border:1px solid #dce5eb;border-radius:7px;padding:11px;background:#fbfcfd;color:#28465a}.evolution-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:15px 0}.evolution-kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px}.evolution-kpi small{display:block;color:#8294a3;font-size:9px;letter-spacing:1px;font-weight:800}.evolution-kpi strong{display:block;font:800 22px Manrope;margin-top:7px;color:#193d59}.evolution-kpi span{font-size:10px;color:#8294a3}.evolution-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px;margin:14px 0}.evolution-card h3{font:800 14px Manrope;margin:0 0 13px}.evolution-chart{width:100%;height:auto;min-height:230px;display:block}.evolution-legend{display:flex;gap:18px;flex-wrap:wrap;color:#718398;font-size:10px;margin-top:8px}.evolution-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a69b;margin-right:5px}.trend-up{color:#168d70!important}.trend-down{color:#c36b48!important}.trend-flat{color:#718398!important}.evolution-table{overflow:auto}.evolution-table table{min-width:620px}@media(max-width:760px){.evolution-kpis{grid-template-columns:1fr}.evolution-toolbar{align-items:stretch}.evolution-toolbar>*{width:100%}}@media print{body.print-evolution .sidebar,body.print-evolution .topbar,body.print-evolution footer,body.print-evolution .page-heading,body.print-evolution .evolution-toolbar{display:none!important}body.print-evolution .main{margin:0}body.print-evolution main{padding:0}body.print-evolution #evolution{display:block!important}}
+
+@media(max-width:1100px){.sidebar{width:205px}.main{margin-left:205px}main{padding:25px}.topbar{padding:0 25px}.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}.dimension-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{width:64px;padding:18px 8px}.logo{padding:0 2px 35px}.logo>div:not(.logo-icon),.side-label,.nav:not(.active),.nav{font-size:0}.nav{justify-content:center;padding:13px 0}.nav i{font-size:19px}.sidebar-bottom{justify-content:center;padding:14px 0}.sidebar-bottom>div:not(.avatar){display:none}.main{margin-left:64px}.topbar{height:57px;padding:0 15px}main{padding:18px 14px}.welcome{padding:25px;min-height:280px}.welcome-art{display:none}.stats{gap:8px}.stat{padding:12px;gap:8px}.stat-icon{width:32px;height:32px}.stat strong{font-size:18px}.action-cards{grid-template-columns:1fr}.action-card p{min-height:0}.page-heading{align-items:start;gap:10px;flex-direction:column}.page-heading h1{font-size:29px}.variable-card{grid-template-columns:1fr 1fr}.variable-card .var-name{grid-column:1/-1}.result-top{grid-template-columns:1fr 1fr}.result-kpi:first-child{grid-column:1/-1}.result-grid{grid-template-columns:1fr}.dimension-grid{grid-template-columns:1fr 1fr}.method-hero{padding:22px}.method-number{font-size:28px}.form-footer{gap:10px}.progress{width:130px}}
+@media(max-width:430px){.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.variable-card{grid-template-columns:1fr}.variable-card .var-name{grid-column:auto}.dimension-grid{grid-template-columns:1fr}.method-number{display:none}.top-actions{gap:9px}.online{font-size:0}.online i{margin:0}.form-footer{align-items:stretch;flex-direction:column}.btn-primary{width:100%}.progress{width:100%}}
+@media print{.sidebar,.topbar,.page-heading button,.form-footer,footer,.report-actions{display:none!important}.main{margin:0}main{padding:0}.page{display:none!important}#results{display:block!important}.result-card,.result-kpi,.report-cover{break-inside:avoid}body{background:#fff;color:#172f43}#report{font-family:Arial,sans-serif}table{font-size:8px}th,td{padding:5px;border:1px solid #ccd6dc}}
+
+
+.method-table{min-width:1180px;font-size:10px}.method-table th{white-space:normal;vertical-align:middle}.method-table td{vertical-align:top;line-height:1.45}.method-table tfoot th,.method-table tfoot td{background:#edf3f6;color:#23475e;font-weight:800}.variable-card{grid-template-columns:1.35fr 1fr 1.15fr 1.1fr}
+
+.compare-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}
+.compare-pick{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin:8px 0;display:flex;gap:12px;align-items:center}
+.compare-pick input{accent-color:#159b91;width:17px;height:17px}
+.compare-pick b{font-size:12px}.compare-pick small{display:block;color:#8292a0;font-size:10px;margin-top:3px}
+.compare-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.compare-kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}
+.compare-kpi small{display:block;color:#8292a0;font-size:9px;font-weight:800;letter-spacing:1px}
+.compare-kpi strong{display:block;font:800 20px Manrope;color:#173d5e;margin:7px 0}
+.compare-kpi span{font-size:10px;color:#718398}
+.compare-table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px;margin:14px 0}
+.compare-table-wrap table{min-width:650px}
+.compare-table-wrap th{white-space:nowrap}
+.compare-table-wrap td:first-child{font-weight:700}
+.compare-bar-cell{min-width:125px}
+.compare-bar{height:7px;background:#edf1f5;border-radius:9px;overflow:hidden;margin-top:5px}
+.compare-bar i{display:block;height:100%;background:linear-gradient(90deg,#17a89e,#69cbbd)}
+.compare-help{background:#eaf5f8;border:1px solid #d7e9ed;border-radius:9px;padding:12px 15px;color:#617b89;font-size:11px;line-height:1.55;margin:12px 0}
+@media(max-width:760px){.compare-pick{align-items:flex-start}.compare-toolbar button{width:100%}}
+@media print{body.print-comparison .sidebar,body.print-comparison .topbar,body.print-comparison footer,body.print-comparison .compare-toolbar,body.print-comparison .page-heading{display:none!important}body.print-comparison .main{margin:0}body.print-comparison main{padding:0}body.print-comparison .page{display:none!important}body.print-comparison #comparison{display:block!important}body.print-comparison .compare-pick{display:none!important}body.print-comparison .compare-table-wrap{break-inside:avoid}body.print-comparison table{font-size:8px}}
+
+
+/* Módulo de producción científica */
+.publication-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.publication-form{background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px;box-shadow:var(--shadow);margin:18px 0}
+.publication-form h3{font:800 16px Manrope;margin:0 0 16px;color:#23475e}
+.publication-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.publication-grid label{display:block;font-size:10px;font-weight:800;color:#667d8d}
+.publication-grid input,.publication-grid textarea{display:block;width:100%;margin-top:6px;border:1px solid #dce5eb;border-radius:7px;padding:10px;font:500 12px 'DM Sans';color:#28465a;background:#fbfcfd}
+.publication-grid textarea{min-height:105px;resize:vertical;line-height:1.5}
+.publication-grid .wide{grid-column:1/-1}
+.publication-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:15px;flex-wrap:wrap}
+.publication-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
+.publication-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.publication-card .pub-year{font-size:9px;letter-spacing:1.2px;color:#168f89;font-weight:800}
+.publication-card h3{font:800 16px/1.35 Manrope;color:#1d4059;margin:8px 0}
+.publication-card .pub-meta{font-size:10px;line-height:1.6;color:#8090a0}
+.publication-card .pub-summary{font-size:12px;line-height:1.65;color:#526b7d;margin:13px 0;white-space:pre-wrap}
+.publication-card .pub-keywords{font-size:10px;color:#168f89;margin-top:auto;padding-top:10px}
+.publication-card .pub-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.publication-card a{color:#137f85;font-weight:800;text-decoration:none;font-size:11px}
+.publication-empty{background:#fff;border:1px dashed #cbd9e1;border-radius:13px;padding:35px;text-align:center;color:#8293a1;grid-column:1/-1;line-height:1.7}
+.publication-note{background:#eef7f7;border:1px solid #d9eceb;border-radius:10px;padding:14px 16px;color:#587481;font-size:11px;line-height:1.6}
+@media(max-width:850px){.publication-list{grid-template-columns:1fr}.publication-grid{grid-template-columns:1fr}.publication-grid .wide{grid-column:auto}}
+
+</style>
+<title>SIGEDT-CUBA | Sistema de Gestión y Evaluación del Desarrollo Turístico</title>
+
+<script>
+window.__sigedtNavigate = function(id) {
+  var found = document.getElementById(id);
+  if (!found) { console.error("SIGEDT-CUBA: módulo no encontrado: " + id); return false; }
+  document.querySelectorAll(".page").forEach(function(p) { p.classList.remove("active"); });
+  found.classList.add("active");
+  document.querySelectorAll(".nav").forEach(function(n) {
+    n.classList.toggle("active", n.getAttribute("data-tab") === id);
+  });
+  var labels = {dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica"};
+  var crumb = document.getElementById("crumb");
+  if (crumb) crumb.textContent = labels[id] || id;
+  window.scrollTo(0,0);
+  return false;
+};
+</script>
+
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><div class="logo-icon">SIG<span>DT</span></div><div><b>SIGEDT-CUBA</b><small>GESTIÓN Y EVALUACIÓN TURÍSTICA</small></div></div>
+  <div class="side-label">ESPACIO DE TRABAJO</div>
+  <button type="button" class="nav active" data-tab="dashboard" onclick="return window.__sigedtNavigate(&quot;dashboard&quot;)"><i>▦</i> Panel general</button>
+  <button type="button" class="nav" data-tab="evaluation" onclick="return window.__sigedtNavigate(&quot;evaluation&quot;)"><i>◎</i> Nueva evaluación</button>
+  <button type="button" class="nav" data-tab="history" onclick="return window.__sigedtNavigate(&quot;history&quot;)"><i>◷</i> Historial de destinos</button>
+  <button type="button" class="nav" data-tab="comparison" onclick="return window.__sigedtNavigate(&quot;comparison&quot;)"><i>⇄</i> Comparar destinos</button>
+  <button type="button" class="nav" data-tab="evolution" onclick="return window.__sigedtNavigate(&quot;evolution&quot;)"><i>⌁</i> Evolución temporal</button>
+  <button type="button" class="nav" data-tab="method" onclick="return window.__sigedtNavigate(&quot;method&quot;)"><i>◇</i> Modelo científico</button>
+  <button type="button" class="nav" data-tab="publications" onclick="return window.__sigedtNavigate(&quot;publications&quot;)"><i>▤</i> Producción científica</button>
+  <div class="sidebar-bottom"><div class="avatar">YH</div><div><b>Área de evaluación</b><small>Prototipo académico v0.2</small></div></div>
+</aside>
+<div class="main">
+<header class="topbar"><div class="crumb">SIGEDT-CUBA <span>/</span> <b id="crumb">Panel general</b></div><div class="top-actions"><span class="online"><i></i> Modo local</span><button id="installBtn" class="install" hidden>＋ Instalar app</button><div class="user-avatar">YH</div></div></header>
+<main>
+<section id="dashboard" class="page active">
+  <div class="welcome"><div><div class="overline">SISTEMA DE GESTIÓN Y EVALUACIÓN DEL DESARROLLO TURÍSTICO</div><h1>Evalúa. Comprende.<br><em>Transforma destinos.</em></h1><p>Una herramienta para convertir evidencia territorial en decisiones de gestión.</p><button class="btn-light" onclick="return window.__sigedtNavigate(&quot;evaluation&quot;)">＋ Iniciar evaluación</button></div><div class="welcome-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="art-card"><div class="art-top">TOURISM DEVELOPMENT <span>● LIVE</span></div><div class="art-score">8<span>/16</span></div><div class="art-caption">Variables del modelo</div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-foot">8 DIMENSIONES · 3 FASES</div></div></div></div>
+  <div class="stats"><div class="stat"><div class="stat-icon blue">◎</div><div><small>ESTRUCTURA DEL MODELO</small><strong>17 <span>indicadores ponderados</span></strong></div></div><div class="stat"><div class="stat-icon purple">◈</div><div><small>DIMENSIONES</small><strong>08 <span>ámbitos de análisis</span></strong></div></div><div class="stat"><div class="stat-icon orange">⇧</div><div><small>CLASIFICACIÓN</small><strong>03 <span>fases de desarrollo</span></strong></div></div><div class="stat"><div class="stat-icon green">▤</div><div><small>EVALUACIONES LOCALES</small><strong id="countSaved">00 <span>registradas</span></strong></div></div></div>
+  <div class="section-title"><div><div class="overline">COMIENZA AQUÍ</div><h2>Centro de evaluación</h2><p>Selecciona una acción para trabajar con el modelo.</p></div></div>
+  <div class="action-cards">
+   <button class="action-card" onclick="return window.__sigedtNavigate(&quot;evaluation&quot;)"><div class="action-icon teal">✎</div><b>Evaluar un destino</b><p>Registra los datos, evidencias y valoración de las 16 variables.</p><span>Crear evaluación <strong>→</strong></span></button>
+   <button class="action-card" onclick="return window.__sigedtNavigate(&quot;history&quot;)"><div class="action-icon violet">▤</div><b>Consultar resultados</b><p>Revisa diagnósticos guardados y compara las evaluaciones realizadas.</p><span>Ver historial <strong>→</strong></span></button>
+   <button class="action-card" onclick="return window.__sigedtNavigate(&quot;method&quot;)"><div class="action-icon amber">⌘</div><b>Conocer el modelo</b><p>Consulta las dimensiones, variables y alcance metodológico.</p><span>Explorar metodología <strong>→</strong></span></button>
+  </div>
+  <div class="bottom-note"><div class="note-symbol">i</div><div><b>Rigor metodológico</b><p>El sistema calcula el INDD mediante los 17 indicadores ponderados y permite comparar destinos y períodos a partir de las evaluaciones registradas.</p></div></div>
+</section>
+
+<section id="evaluation" class="page">
+ <div class="page-heading"><div><div class="overline">MÓDULO 01 / CAPTURA DE INFORMACIÓN</div><h1>Nueva evaluación</h1><p>Registra la información del destino y valora cada variable con evidencia verificable.</p></div><span class="tag">MODELO · 16 VARIABLES</span></div>
+ <div class="stepper"><div class="step active"><b>01</b><span>Identificación</span></div><div class="step-line"></div><div class="step active"><b>02</b><span>Indicadores</span></div><div class="step-line"></div><div class="step"><b>03</b><span>Diagnóstico</span></div></div>
+ <div class="form-card"><div class="card-heading"><div class="heading-icon">01</div><div><h3>Identificación del destino</h3><p>Datos generales de la unidad territorial evaluada.</p></div></div>
+ <div class="form-grid"><label>Nombre del destino<input id="destination" placeholder="Ej. La Habana"></label><label>País / territorio<input id="territory" value="Cuba"></label><label>Período de evaluación<input id="period" placeholder="Ej. 2025"></label><label>Responsable / institución<input id="responsible" placeholder="Nombre del evaluador"></label></div></div>
+ <div class="section-title compact"><div><div class="overline">CAPTURA DE VARIABLES</div><h2>Evaluación de los componentes</h2><p>Para cada indicador registra el dato observado, la fuente y la fase que corresponde según los criterios metodológicos. El sistema calcula automáticamente su contribución ponderada al INDD.</p></div><button id="demo" class="btn-outline">Cargar demostración</button></div>
+ <div id="variables"></div>
+ <div class="form-footer"><div><b id="progressText">0 de 17 indicadores valorados</b><div class="progress"><i id="progressBar"></i></div></div><button id="analyze" class="btn-primary">Procesar diagnóstico <span>→</span></button></div>
+</section>
+
+<section id="results" class="page">
+ <div class="page-heading"><div><div class="overline">MÓDULO 02 / RESULTADOS</div><h1>Diagnóstico del destino</h1><p>Lectura integrada de las variables y dimensiones evaluadas.</p></div><div class="report-actions"><button id="exportExcel" class="btn-outline">▦ Descargar Excel</button><button id="print" class="btn-primary">↓ Descargar PDF</button></div></div><div id="report"></div>
+</section>
+<section id="history" class="page">
+ <div class="page-heading"><div><div class="overline">MÓDULO 03 / SEGUIMIENTO</div><h1>Historial de destinos</h1><p>Evaluaciones almacenadas localmente en este dispositivo.</p></div><div><button id="importData" class="btn-outline">Importar respaldo JSON</button> <button id="exportData" class="btn-outline">Exportar base JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div><div id="savedList" class="history-list"></div>
+</section>
+<section id="comparison" class="page">
+ <div class="page-heading"><div><div class="overline">MÓDULO 04 / ANÁLISIS COMPARATIVO</div><h1>Comparación de destinos</h1><p>Contrasta evaluaciones guardadas, períodos y perfiles multidimensionales.</p></div><span class="tag">INDD · 8 DIMENSIONES · 17 INDICADORES</span></div>
+ <div class="compare-help"><b>Cómo funciona:</b> selecciona al menos dos evaluaciones del historial local. Puedes comparar destinos diferentes o el mismo destino en períodos distintos. La comparación utiliza los INDD calculados y las valoraciones de los 17 indicadores guardadas en cada evaluación.</div>
+ <div id="comparisonChoices"></div>
+ <div class="compare-toolbar"><button id="runComparison" class="btn-primary">Comparar evaluaciones →</button><button id="exportComparison" class="btn-outline" disabled>▦ Descargar comparación Excel</button><button id="printComparison" class="btn-outline" disabled>↓ Descargar comparación PDF</button></div>
+ <div id="comparisonOutput"></div>
+</section>
+<section id="evolution" class="page">
+ <div class="page-heading"><div><div class="overline">MÓDULO 05 / SEGUIMIENTO LONGITUDINAL</div><h1>Evolución temporal del destino</h1><p>Analiza los cambios del INDD y del perfil multidimensional de un mismo destino a través de diferentes períodos.</p></div><span class="tag">SERIES TEMPORALES · INDD</span></div>
+ <div class="compare-help"><b>Requisito:</b> guarda dos o más evaluaciones del mismo destino, correspondientes a períodos diferentes. La evolución se construye con los INDD almacenados; no interpola años sin evaluación ni atribuye causalidad a los cambios observados.</div>
+ <div class="evolution-toolbar"><label>Destino<select id="evolutionDestination"><option value="">Selecciona un destino</option></select></label><button id="runEvolution" class="btn-primary">Analizar evolución →</button><button id="exportEvolution" class="btn-outline" disabled>▦ Descargar Excel</button><button id="printEvolution" class="btn-outline" disabled>↓ Descargar PDF</button></div>
+ <div id="evolutionOutput"></div>
+</section>
+<section id="method" class="page">
+ <div class="page-heading"><div><div class="overline">MARCO METODOLÓGICO</div><h1>El modelo científico</h1><p>Estructura de evaluación del nivel de desarrollo de los destinos turísticos cubanos.</p></div><span class="tag">BASE DOCTORAL</span></div>
+ <div class="method-hero"><div><div class="overline">ARQUITECTURA DEL MODELO</div><h2>Una lectura multidimensional del destino turístico.</h2><p>El destino se aborda como un sistema complejo en el que interactúan componentes territoriales, económicos, organizacionales, tecnológicos, competitivos y simbólico-comunicacionales.</p></div><div class="method-number">16<small>VARIABLES</small><hr>17<small>INDICADORES</small></div></div>
+ <div class="dimension-grid" id="dimensionGrid"></div>
+ 
+ <div class="method-warning" style="background:#eaf5f8;border-color:#d7e9ed;display:block">
+  <b>Procedimiento de cálculo del INDD</b>
+  <p>El sistema calcula el Índice del Nivel de Desarrollo del Destino (INDD) mediante la suma de las contribuciones ponderadas de los 17 indicadores que integran las 16 variables del modelo. Cada indicador recibe una valoración ordinal (V) de acuerdo con los criterios de la tabla metodológica: 1 = Fase 1, 2 = Fase 2 y 3 = Fase 3.</p>
+  <div style="background:white;padding:14px;border-radius:8px;text-align:center;margin:12px 0;color:#173d5e;font-size:20px;font-weight:800">INDD = Σ (V<sub>j</sub> × P<sub>j</sub>)</div>
+  <p><b>V<sub>j</sub>:</b> valoración ordinal asignada al indicador. <b>P<sub>j</sub>:</b> ponderación TOPSIS del indicador. La contribución individual se obtiene multiplicando ambos valores. La suma de ponderaciones es <b>15,795</b>; el mínimo posible del índice es <b>15,795</b> y el máximo posible es <b>47,385</b>.</p>
+  <p><b>Regla de clasificación:</b> Fase 1 (Crecimiento): 15,795 ≤ INDD &lt; 24,658. Fase 2 (Desarrollo básico): 24,658 ≤ INDD &lt; 34,522. Fase 3 (Alta coherencia demanda-oferta): 34,522 ≤ INDD ≤ 47,385.</p>
+ </div>
+ <div class="section-title compact"><div><div class="overline">TABLA METODOLÓGICA DE REFERENCIA</div><h2>Indicadores, ponderaciones y criterios de evaluación</h2><p>Transcripción de la matriz definitiva proporcionada para la implementación del procedimiento.</p></div></div>
+ <div class="result-card table-wrap" style="margin-top:10px">
+ <table class="method-table"><thead><tr><th>Variable</th><th>Indicador</th><th>Ponderación P</th><th>Mínimo posible</th><th>Fase 1 · Crecimiento</th><th>Fase 2 · Desarrollo básico</th><th>Fase 3 · Alta coherencia D/O</th><th>Máximo posible</th></tr></thead>
+ <tbody id="methodTableBody"></tbody>
+ <tfoot><tr><th colspan="2">Totales ponderados</th><th>—</th><th>15,795</th><th>15,795 ≤ INDD &lt; 24,658</th><th>24,658 ≤ INDD &lt; 34,522</th><th>34,522 ≤ INDD ≤ 47,385</th><th>47,385</th></tr></tfoot></table></div>
+ <p class="muted"></p>
+</section>
+
+<section id="publications" class="page">
+ <div class="page-heading">
+  <div><div class="overline">PRODUCCIÓN ACADÉMICA / INVESTIGACIÓN DOCTORAL</div><h1>Artículos científicos</h1>
+  <p>Repositorio de publicaciones vinculadas con la investigación doctoral y el desarrollo del procedimiento de evaluación.</p></div>
+  <span class="tag">PUBLICACIONES ASOCIADAS</span>
+ </div>
+ <div class="publication-note"><b>Sobre este apartado.</b> Registra aquí los artículos publicados que se relacionan con la tesis. Cada ficha puede incluir una síntesis elaborada para consulta, datos bibliográficos y un enlace al texto publicado, DOI o repositorio. La información se almacena localmente en este navegador.</div>
+ <div class="publication-toolbar">
+  <button id="addPublication" class="btn-primary">＋ Añadir artículo</button>
+  <button id="exportPublications" class="btn-outline">↓ Exportar listado CSV</button>
+  <span id="publicationCount" class="tag">0 ARTÍCULOS</span>
+ </div>
+ <div id="publicationForm" class="publication-form" hidden>
+  <h3 id="publicationFormTitle">Registrar publicación</h3>
+  <input type="hidden" id="publicationId">
+  <div class="publication-grid">
+   <label class="wide">Título del artículo<input id="pubTitle" maxlength="350" placeholder="Título completo de la publicación"></label>
+   <label>Autoría<input id="pubAuthors" maxlength="250" placeholder="Autores en el orden de publicación"></label>
+   <label>Año de publicación<input id="pubYear" type="number" min="1900" max="2100" placeholder="2026"></label>
+   <label>Revista / libro / evento<input id="pubSource" maxlength="250" placeholder="Nombre de la revista o publicación"></label>
+   <label>DOI o enlace al texto<input id="pubUrl" type="url" maxlength="500" placeholder="https://doi.org/..."></label>
+   <label class="wide">Resumen para consulta<textarea id="pubSummary" maxlength="5000" placeholder="Síntesis del objetivo, metodología, resultados y relación con la tesis."></textarea></label>
+   <label class="wide">Palabras clave<input id="pubKeywords" maxlength="350" placeholder="Turismo; desarrollo territorial; evaluación de destinos"></label>
+  </div>
+  <div class="publication-actions"><button id="cancelPublication" class="btn-outline" type="button">Cancelar</button><button id="savePublication" class="btn-primary" type="button">Guardar publicación</button></div>
+ </div>
+ <div id="publicationList" class="publication-list"></div>
+</section>
+
+<script>
+
+const dims=[
+["Territorial-ambiental",[
+["Recursos y atractivos","Número de atractivos",1,"1","Local/regional/nacional","Nacional/internacional","Internacional","3"],
+["Infraestructura de transporte","Densidad de la red de carreteras (km de trazado por km²)",0.699,"0,699","Baja densidad: < 2 km/km²","Densidad media: 2 ≤ x < 5 km/km²","Alta densidad: ≥ 5 km/km²","2,097"],
+["Sostenibilidad","Volumen de residuos sólidos producidos por el destino (basuras)",0.813,"0,813","Media: ≥ 8 000 miles de m³","Alta: 8 000 > x ≥ 5 000 miles de m³","Muy alta: < 5 000 miles de m³","2,439"],
+["Sostenibilidad","Nivel de satisfacción de los residentes con el turismo",1,"1","< 50 %","51 % ≤ x < 94 %","≥ 95 %","3"]
+]],
+["Económico-productiva",[
+["Alojamiento","Habitaciones físicas",1,"1","1 500 ≤ x < 4 500","4 500 ≤ x < 7 500","≥ 7 500","3"],
+["Instalaciones y empresas turísticas","Total de establecimientos turísticos",1,"1","< 100","100 ≤ x < 500","≥ 500","3"],
+["Diversificación de la oferta turística","Gama de productos y servicios turísticos que ofrece el destino (alojamiento, restauración, transporte, información y guías, conferencias y reuniones)",1,"1","Monoproducto","Multiproducto","Multiproducto","3"],
+["Impactos económicos del turismo","Ingresos turísticos",1,"1","0 ≤ x < 100 000 000 CUP","100 000 000 ≤ x < 500 000 000 CUP","≥ 500 000 000 CUP","3"]
+]],
+["Comportamiento de la demanda",[
+["Visitantes","Visitantes internacionales (tasa de crecimiento anual de las llegadas)",1,"1","> 10 %","5 % ≤ x ≤ 10 %","< 5 %","3"],
+["Estacionalidad","Llegadas de turistas al mes (distribución a lo largo del año)",1,"1","> 20 % de llegadas mensuales","20 % > x > 10,33 %","10,33 % > x > 8,33 %","3"],
+["Satisfacción del cliente","Satisfacción de los visitantes al marcharse del destino (escala de 1 a 5)",0.7,"0,7","< 3,5","3,5 ≤ x < 4,5","≥ 4,5","2,1"]
+]],
+["Organizacional-institucional",[
+["Desarrollo del ente coordinador","Grado de cooperación entre los gestores del turismo",0.583,"0,583","Estadio básico (1 ≤ x ≤ 2)","Estadio medio (2 ≤ x ≤ 4)","Estadio alto (4 ≤ x ≤ 5)","1,749"]
+]],
+["Tecnológica",[
+["Desarrollo de la innovación y las TIC","Desarrollo del comercio electrónico (e-commerce) en las instalaciones turísticas del destino",1,"1","Bajo (1 ≤ x < 2)","Medio (2 ≤ x < 4)","Alto (4 ≤ x ≤ 5)","3"]
+]],
+["Simbólico-comunicacional",[
+["Posicionamiento de la marca","Porcentaje de agentes turísticos claves que utilizan la marca del destino",1,"1","Definida y promocionada (< 3,5)","Promocionada y reconocida (3,5 ≤ x < 4,5)","Altamente reconocida (≥ 4,5)","3"],
+["Imagen del destino","Porcentaje de turistas que tienen una imagen positiva del destino",1,"1","Bajo (< 75 %)","Medio (75 % ≤ x < 85 %)","Alto (≥ 85 %)","3"]
+]],
+["Competitivo-mercadológica",[
+["Estructura de mercado","Cuota de participación: porcentaje de llegadas recibidas por mercado emisor respecto al total de llegadas de visitantes",1,"1","Ningún mercado emisor con > 60 %","Ningún mercado emisor con > 40 %","Ningún mercado emisor con > 20 %","3"]
+]],
+["Calidad",[
+["Calidad de los productos/servicios","Percepción de los turistas con respecto a la calidad de la experiencia en el destino (escala de 1 a 5)",1,"1","Baja (1 ≤ x < 2)","Media (2 ≤ x < 4)","Alta (4 ≤ x ≤ 5)","3"]
+]]
+];
+const allIndicators=dims.flatMap(([dimension,rows])=>rows.map(r=>({dimension,variable:r[0],indicator:r[1],weight:r[2],min:r[3],criteria:r.slice(4,7),max:r[7]})));
+const recommendations={
+"Recursos y atractivos":"Actualizar el inventario de atractivos; evaluar conservación, accesibilidad, puesta en valor y articulación con productos turísticos.",
+"Infraestructura de transporte":"Priorizar conectividad de acceso y movilidad interna; coordinar mejoras con operadores y autoridades competentes.",
+"Sostenibilidad":"Fortalecer la gestión integral de residuos y el seguimiento de la percepción de los residentes; establecer metas ambientales verificables.",
+"Alojamiento":"Evaluar capacidad, estado técnico, ocupación, distribución territorial y correspondencia con la demanda.",
+"Instalaciones y empresas turísticas":"Actualizar el inventario de establecimientos y servicios, incluyendo actores estatales y no estatales.",
+"Diversificación de la oferta turística":"Ampliar experiencias y modalidades a partir de estudios de demanda y recursos territoriales; verificar la diferenciación efectiva de los productos.",
+"Impactos económicos del turismo":"Mejorar la medición de ingresos, empleo, encadenamientos y retención local del valor turístico.",
+"Visitantes":"Analizar evolución, procedencia y estacionalidad; definir acciones de captación basadas en mercados prioritarios y en el criterio de la matriz.",
+"Estacionalidad":"Diseñar productos y eventos para temporadas de menor demanda y monitorear la distribución mensual de visitantes.",
+"Satisfacción del cliente":"Implantar medición sistemática de satisfacción, análisis de quejas y planes de mejora de la experiencia.",
+"Desarrollo del ente coordinador":"Fortalecer mecanismos de gobernanza y gestión integrada del destino, con roles, participación y sistema de información.",
+"Desarrollo de la innovación y las TIC":"Mejorar conectividad, presencia digital, comercialización electrónica y uso de datos para la gestión.",
+"Posicionamiento de la marca":"Definir identidad y propuesta de valor, coordinar el uso de marca y evaluar su reconocimiento entre agentes turísticos.",
+"Imagen del destino":"Medir percepción antes y después del viaje y alinear comunicación, promesa de marca y experiencia real.",
+"Estructura de mercado":"Diversificar mercados emisores y reducir dependencias excesivas; monitorear la concentración de las llegadas.",
+"Calidad de los productos/servicios":"Establecer estándares, auditorías de calidad, formación y seguimiento de la experiencia del visitante."
+};
+const state={};let latest=null;
+function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===id));document.getElementById("crumb").textContent=({dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica"})[id]||id;if(id==="history")renderHistory();if(id==="comparison")renderComparisonChoices();if(id==="evolution")renderEvolutionChoices();if(id==="dashboard")updateCount();if(id==="publications"&&window.renderPublications)window.renderPublications();window.scrollTo({top:0,behavior:"smooth"});}
+window.go = go;
+document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>go(n.dataset.tab)));
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function phaseName(n){return ["","Fase 1 · Crecimiento","Fase 2 · Desarrollo básico","Fase 3 · Alta coherencia demanda-oferta"][n]||"Sin clasificar";}
+function renderVars(){
+ const root=document.getElementById("variables");root.innerHTML="";
+ dims.forEach(([dimension,rows],di)=>{
+  const head=document.createElement("div");head.className="dim-header";head.innerHTML=`<div class="dim-number">${String(di+1).padStart(2,"0")}</div><div><h3>${dimension}</h3><small>${rows.length} indicador(es) ponderados</small></div>`;root.append(head);
+  rows.forEach((r,ri)=>{
+   const id="ind"+allIndicators.findIndex(x=>x.indicator===r[1]);
+   const el=document.createElement("div");el.className="variable-card";
+   el.style.gridTemplateColumns="1.35fr 1fr 1.15fr 1.1fr";
+   el.innerHTML=`<div class="var-name">${esc(r[1])}<small>${esc(r[0])} · P = ${String(r[2]).replace(".",",")}</small></div>
+    <label>Dato observado<input data-id="${id}" data-field="value" placeholder="Valor medido / categoría"></label>
+    <label>Fase según criterio<select data-id="${id}" data-field="score"><option value="">Seleccionar</option><option value="1">1 · ${esc(r[4])}</option><option value="2">2 · ${esc(r[5])}</option><option value="3">3 · ${esc(r[6])}</option></select></label>
+    <label>Fuente / evidencia<input data-id="${id}" data-field="source" placeholder="Fuente, año, documento"></label>`;
+   root.append(el);
+  });
+ });
+ root.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",()=>{state[e.dataset.id]??={};state[e.dataset.id][e.dataset.field]=e.value;progress();}));
+}
+function progress(){let n=allIndicators.filter((v,i)=>state["ind"+i]?.score).length;document.getElementById("progressText").textContent=`${n} de 17 indicadores valorados`;document.getElementById("progressBar").style.width=(n/17*100)+"%";}
+function getPhase(ind,i){return Number(state["ind"+i]?.score||0);}
+function calculate(data){
+ let rows=allIndicators.map((ind,i)=>({...ind,id:"ind"+i,score:Number(data.items["ind"+i]?.score||0),observed:data.items["ind"+i]?.value||"",source:data.items["ind"+i]?.source||"",contribution:Number(data.items["ind"+i]?.score||0)*ind.weight}));
+ let total=rows.reduce((a,r)=>a+r.contribution,0);
+ let phase=total<24.658?1:total<34.522?2:3;
+ let dimres=dims.map(([name])=>{let rs=rows.filter(r=>r.dimension===name);let w=rs.reduce((a,r)=>a+r.weight,0);return {name,score:rs.reduce((a,r)=>a+r.contribution,0)/w,contribution:rs.reduce((a,r)=>a+r.contribution,0),weight:w};});
+ return {...data,rows,total,phase,dimres,weak:rows.filter(r=>r.score===1),strong:rows.filter(r=>r.score===3)};
+}
+function analyze(){
+ let missing=allIndicators.filter((v,i)=>!state["ind"+i]?.score);
+ if(missing.length){alert(`Completa la valoración de los ${missing.length} indicador(es) pendientes. Son necesarios los 17 para calcular el INDD.`);return;}
+ let data={destination:document.getElementById("destination").value.trim()||"Destino sin nombre",territory:document.getElementById("territory").value,period:document.getElementById("period").value,responsible:document.getElementById("responsible").value,items:JSON.parse(JSON.stringify(state)),date:new Date().toISOString()};
+ let r=calculate(data);latest=r;let list=JSON.parse(localStorage.getItem("sigedtCuba")||"[]");list.unshift(r);localStorage.setItem("sigedtCuba",JSON.stringify(list));renderReport(r);go("results");updateCount();
+}
+function renderReport(r){
+ latest=r;
+ let root=document.getElementById("report");
+ root.innerHTML=`<div class="report-cover" style="margin:0 0 15px;padding:16px 18px;background:#fff;border:1px solid #e3eaf0;border-radius:10px">
+ <div style="font-size:9px;letter-spacing:1.5px;color:#178e8b;font-weight:800">INFORME TÉCNICO · INVESTIGACIÓN DOCTORAL No. 152.04.2023</div>
+ <h2 style="font:800 20px Manrope;color:#173d5e;margin:7px 0">Evaluación del nivel de desarrollo del destino turístico</h2>
+ <p style="font-size:11px;color:#718398;margin:0"><b>${esc(r.destination)}</b> · ${esc(r.territory)} · Período: ${esc(r.period||"No indicado")}</p>
+ <p style="font-size:10px;color:#718398;margin:8px 0 0">Autor: Doctorando Yoan Hernández Flores · Facultad de Turismo, Universidad de La Habana</p>
+ </div><div class="result-top">
+ <div class="result-kpi dark"><small>ÍNDICE DEL NIVEL DE DESARROLLO</small><strong>${r.total.toFixed(3).replace(".",",")}</strong><span>${phaseName(r.phase)}</span></div>
+ <div class="result-kpi"><small>PONDERACIÓN TOTAL</small><strong>15,795</strong><span>Σ de los 17 indicadores</span></div>
+ <div class="result-kpi"><small>RANGO DEL ÍNDICE</small><strong>15,795–47,385</strong><span>mínimo y máximo teóricos</span></div></div>
+ <div class="result-grid"><div class="result-card"><h3>Resultado ponderado por dimensión</h3>${r.dimres.map(x=>`<div class="dim-bar"><span>${esc(x.name)}</span><div class="track"><i style="width:${Math.max(0,Math.min(100,(x.score-1)/2*100))}%"></i></div><b>${x.score.toFixed(2)}</b></div>`).join("")}<p class="muted">Puntuación media ponderada por dimensión en escala 1–3.</p></div>
+ <div class="result-card"><h3>Lectura del diagnóstico</h3><p><span class="tag">${r.weak.length} indicadores en fase 1</span> <span class="tag">${17-r.weak.length-r.strong.length} en fase 2</span> <span class="tag">${r.strong.length} en fase 3</span></p><p style="font-size:11px;color:#718398;line-height:1.7">El INDD se calcula sumando la contribución ponderada de cada indicador. La fase global se asigna mediante los intervalos establecidos en la matriz metodológica.</p><h3>Fortalezas relativas</h3>${r.strong.length?r.strong.map(v=>`<div class="priority good"><b>${esc(v.variable)} · ${esc(v.indicator)}</b>Valoración de fase 3; contribución ${v.contribution.toFixed(3).replace(".",",")}.</div>`).join(""):"<p class='muted'>No se identificaron indicadores en fase 3.</p>"}</div></div>
+ <div class="result-card" style="margin-top:15px"><h3>Áreas de trabajo prioritarias</h3>${r.weak.length?r.weak.map((v,i)=>`<div class="priority"><b>${i+1}. ${esc(v.variable)} · ${esc(v.indicator)}</b>${recommendations[v.variable]||"Revisar las causas del resultado y definir medidas de mejora con los actores del destino."}</div>`).join(""):"<p>No se registran indicadores en fase 1. Revisar los indicadores en fase 2 para identificar oportunidades de mejora.</p>"}</div>
+ <div class="result-card table-wrap"><h3>Desglose reproducible del INDD</h3><p style="font-size:10px;color:#8292a0">Destino: <b>${esc(r.destination)}</b> · Territorio: ${esc(r.territory)} · Período: ${esc(r.period)} · Responsable: ${esc(r.responsible)}</p><table><thead><tr><th>Variable</th><th>Indicador</th><th>V</th><th>P</th><th>V × P</th><th>Dato observado</th><th>Fuente</th></tr></thead><tbody>${r.rows.map(v=>`<tr><td>${esc(v.variable)}</td><td>${esc(v.indicator)}</td><td>${v.score}</td><td>${v.weight.toFixed(3).replace(".",",")}</td><td><b>${v.contribution.toFixed(3).replace(".",",")}</b></td><td>${esc(v.observed)}</td><td>${esc(v.source)}</td></tr>`).join("")}<tr><th colspan="4" align="right">INDD TOTAL</th><th>${r.total.toFixed(3).replace(".",",")}</th><th colspan="2">${phaseName(r.phase)}</th></tr></tbody></table></div>
+ <div class="method-warning"><b>Interpretación</b><p>El INDD calculado aplica la matriz de 17 indicadores y sus ponderaciones TOPSIS. La valoración ordinal de cada indicador debe estar respaldada por el dato observado y la fuente consignada. Los rangos se aplican tal como aparecen en la matriz metodológica suministrada.</p></div>`;
+}
+function renderHistory(){let arr=JSON.parse(localStorage.getItem("sigedtCuba")||"[]"),el=document.getElementById("savedList");if(!arr.length){el.innerHTML='<div class="empty-state">Todavía no hay evaluaciones guardadas.<br>Inicia una nueva evaluación para comenzar el historial.</div>';return;}el.innerHTML=arr.map((r,i)=>`<div class="history-item"><div><b>${esc(r.destination)}</b><small>${esc(r.territory)} · ${esc(r.period)} · INDD ${Number(r.total).toFixed(3).replace(".",",")} · ${phaseName(r.phase)}</small></div><button onclick="viewSaved(${i})">Abrir diagnóstico →</button></div>`).join("");}
+window.viewSaved=i=>{let r=JSON.parse(localStorage.getItem("sigedtCuba")||"[]")[i];renderReport(r);go("results");};
+function updateCount(){let a=JSON.parse(localStorage.getItem("sigedtCuba")||"[]");let c=document.getElementById("countSaved");if(c)c.innerHTML=`${String(a.length).padStart(2,"0")} <span>registradas</span>`;}
+
+let comparisonSelection=[];
+let comparisonResults=[];
+function getSavedEvaluations(){return JSON.parse(localStorage.getItem("sigedtCuba")||"[]");}
+function renderComparisonChoices(){
+ const arr=getSavedEvaluations(),el=document.getElementById("comparisonChoices");
+ comparisonSelection=[];comparisonResults=[];
+ document.getElementById("comparisonOutput").innerHTML="";
+ document.getElementById("exportComparison").disabled=true;
+ if(!arr.length){el.innerHTML='<div class="empty-state">Todavía no hay evaluaciones guardadas. Primero evalúa y guarda al menos dos destinos o períodos.</div>';return;}
+ el.innerHTML=arr.map((r,i)=>`<label class="compare-pick"><input type="checkbox" class="compare-check" value="${i}"><span><b>${esc(r.destination||"Destino sin nombre")}</b><small>${esc(r.territory||"Cuba")} · ${esc(r.period||"Período no indicado")} · INDD ${Number(r.total).toFixed(3).replace(".",",")} · ${phaseName(r.phase)} · ${new Date(r.date).toLocaleDateString("es-MX")}</small></span></label>`).join("");
+}
+function runComparison(){
+ const arr=getSavedEvaluations(),indices=[...document.querySelectorAll(".compare-check:checked")].map(x=>Number(x.value));
+ if(indices.length<2){alert("Selecciona al menos dos evaluaciones para compararlas.");return;}
+ if(indices.length>6){alert("Selecciona como máximo seis evaluaciones para mantener legible el informe.");return;}
+ comparisonResults=indices.map(i=>arr[i]);
+ const cols=comparisonResults.map((r,i)=>`<th>${esc(r.destination)}<br><small>${esc(r.period||"Sin período")}</small></th>`).join("");
+ const phaseRows=`<tr><td>Fase de desarrollo</td>${comparisonResults.map(r=>`<td><b>${phaseName(r.phase)}</b></td>`).join("")}</tr>`;
+ const inddRows=`<tr><td>INDD</td>${comparisonResults.map(r=>`<td><b>${Number(r.total).toFixed(3).replace(".",",")}</b></td>`).join("")}</tr>`;
+ const dimRows=dims.map(([name])=>`<tr><td>${esc(name)}</td>${comparisonResults.map(r=>{let d=r.dimres.find(x=>x.name===name);return `<td class="compare-bar-cell">${d?d.score.toFixed(3).replace(".",","):"—"}<div class="compare-bar"><i style="width:${d?Math.max(0,Math.min(100,(d.score-1)/2*100)):0}%"></i></div></td>`}).join("")}</tr>`).join("");
+ const indicatorRows=allIndicators.map((ind,i)=>`<tr><td>${esc(ind.variable)} · ${esc(ind.indicator)}</td>${comparisonResults.map(r=>{let row=r.rows.find(x=>x.id==="ind"+i)||r.rows[i];return `<td>${row?`Fase ${row.score} · ${Number(row.contribution).toFixed(3).replace(".",",")}`:"—"}</td>`}).join("")}</tr>`).join("");
+ document.getElementById("comparisonOutput").innerHTML=`
+ <div class="compare-kpis">${comparisonResults.map(r=>`<div class="compare-kpi"><small>${esc(r.destination)} · ${esc(r.period||"SIN PERÍODO")}</small><strong>${Number(r.total).toFixed(3).replace(".",",")}</strong><span>${phaseName(r.phase)}</span></div>`).join("")}</div>
+ <div class="compare-table-wrap"><h3>Comparación general y por dimensiones</h3><table><thead><tr><th>Indicador comparativo</th>${cols}</tr></thead><tbody>${inddRows}${phaseRows}${dimRows}</tbody></table></div>
+ <div class="compare-table-wrap"><h3>Comparación de los 17 indicadores</h3><table><thead><tr><th>Variable / indicador</th>${cols}</tr></thead><tbody>${indicatorRows}</tbody></table></div>
+ <div class="compare-help">La comparación es descriptiva y utiliza evaluaciones almacenadas en este navegador. Para interpretar diferencias entre destinos deben considerarse la comparabilidad temporal, la cobertura de datos, las fuentes y las condiciones contextuales de cada evaluación.</div>`;
+ document.getElementById("exportComparison").disabled=false;document.getElementById("printComparison").disabled=false;
+}
+function exportComparison(){
+ if(comparisonResults.length<2){alert("Primero genera una comparación.");return;}
+ const escH=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const headers=comparisonResults.map(r=>`<th>${escH(r.destination)} - ${escH(r.period)}</th>`).join("");
+ const general=[["INDD",r=>Number(r.total).toFixed(3)],["Fase",r=>phaseName(r.phase)]].map(([label,fn])=>`<tr><td>${label}</td>${comparisonResults.map(r=>`<td>${escH(fn(r))}</td>`).join("")}</tr>`).join("");
+ const drows=dims.map(([name])=>`<tr><td>${escH(name)}</td>${comparisonResults.map(r=>{let d=r.dimres.find(x=>x.name===name);return `<td>${d?d.score.toFixed(3):""}</td>`}).join("")}</tr>`).join("");
+ const irows=allIndicators.map((ind,i)=>`<tr><td>${escH(ind.variable)} — ${escH(ind.indicator)}</td>${comparisonResults.map(r=>{let row=r.rows[i];return `<td>${row?`V=${row.score}; P=${row.weight}; V×P=${row.contribution.toFixed(3)}`:""}</td>`}).join("")}</tr>`).join("");
+ const book=`<html><head><meta charset="UTF-8"></head><body><h1>SIGEDT-CUBA — Comparación de destinos</h1><p>Investigación doctoral No. 152.04.2023 · Autor: Doctorando Yoan Hernández Flores</p><table border="1"><thead><tr><th>Variable comparativa</th>${headers}</tr></thead><tbody>${general}${drows}</tbody></table><h2>Comparación de los 17 indicadores</h2><table border="1"><thead><tr><th>Indicador</th>${headers}</tr></thead><tbody>${irows}</tbody></table><p>Los resultados corresponden a evaluaciones almacenadas localmente. Interpretar considerando períodos, fuentes y comparabilidad de datos.</p></body></html>`;
+ downloadBlob("\\ufeff"+book,"application/vnd.ms-excel;charset=utf-8","SIGEDT_CUBA_comparacion_destinos.xls");
+}
+function renderMethodTable(){let body=document.getElementById("methodTableBody");if(!body)return;body.innerHTML=allIndicators.map(r=>`<tr><td>${esc(r.variable)}</td><td>${esc(r.indicator)}</td><td>${r.weight.toFixed(3).replace(".",",")}</td><td>${esc(r.min)}</td><td>${esc(r.criteria[0])}</td><td>${esc(r.criteria[1])}</td><td>${esc(r.criteria[2])}</td><td>${esc(r.max)}</td></tr>`).join("")+`<tr><th colspan="2">Totales</th><th>15,795</th><th>15,795</th><td colspan="3">Intervalos de clasificación del INDD</td><th>47,385</th></tr>`;}
+function renderDimensions(){let el=document.getElementById("dimensionGrid");if(el)el.innerHTML=dims.map(([d,rows],i)=>`<div class="dimension-card"><div class="n">DIMENSIÓN 0${i+1}</div><b>${esc(d)}</b><p>${rows.map(r=>esc(r[0])).join(" · ")}</p></div>`).join("");}
+function downloadBlob(content,type,filename){
+ let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function exportExcel(){
+ if(!latest){alert("Primero procesa una evaluación para generar el informe.");return;}
+ const r=latest, escX=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+ const rows=r.rows.map(v=>`<tr><td>${escX(v.dimension)}</td><td>${escX(v.variable)}</td><td>${escX(v.indicator)}</td><td>${v.score}</td><td>${Number(v.weight).toFixed(3)}</td><td>${Number(v.contribution).toFixed(3)}</td><td>${escX(v.observed)}</td><td>${escX(v.source)}</td></tr>`).join("");
+ const dimsRows=r.dimres.map(d=>`<tr><td>${escX(d.name)}</td><td>${Number(d.contribution).toFixed(3)}</td><td>${Number(d.weight).toFixed(3)}</td><td>${Number(d.score).toFixed(3)}</td></tr>`).join("");
+ const workbook=`<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>
+ <h1>SIGEDT-CUBA — Informe de evaluación</h1>
+ <table border="1"><tr><th colspan="2">Identificación del destino</th></tr>
+ <tr><td>Destino</td><td>${escX(r.destination)}</td></tr><tr><td>Territorio</td><td>${escX(r.territory)}</td></tr><tr><td>Período</td><td>${escX(r.period)}</td></tr><tr><td>Responsable</td><td>${escX(r.responsible)}</td></tr>
+ <tr><td>Fecha</td><td>${new Date(r.date).toLocaleString("es-MX")}</td></tr><tr><td>INDD</td><td>${Number(r.total).toFixed(3)}</td></tr><tr><td>Fase</td><td>${escX(phaseName(r.phase))}</td></tr>
+ <tr><td>Autor</td><td>Doctorando Yoan Hernández Flores</td></tr><tr><td>Investigación</td><td>No. 152.04.2023. Procedimiento para la evaluación del nivel de desarrollo de los destinos turísticos.</td></tr></table>
+ <h2>Desglose de los 17 indicadores y cálculo del INDD</h2>
+ <table border="1"><thead><tr><th>Dimensión</th><th>Variable</th><th>Indicador</th><th>Valoración V</th><th>Ponderación P</th><th>Contribución V × P</th><th>Dato observado</th><th>Fuente / evidencia</th></tr></thead><tbody>${rows}</tbody>
+ <tfoot><tr><th colspan="5">INDD TOTAL</th><th>${Number(r.total).toFixed(3)}</th><th colspan="2">${escX(phaseName(r.phase))}</th></tr></tfoot></table>
+ <h2>Resultados por dimensión</h2><table border="1"><thead><tr><th>Dimensión</th><th>Contribución ponderada</th><th>Peso acumulado</th><th>Valor medio ponderado (1–3)</th></tr></thead><tbody>${dimsRows}</tbody></table>
+ <h2>Interpretación metodológica</h2><p>INDD = Σ(Vj × Pj). Suma de ponderaciones: 15,795. Mínimo teórico: 15,795. Máximo teórico: 47,385.</p>
+ <p>Fase 1: 15,795 ≤ INDD &lt; 24,658. Fase 2: 24,658 ≤ INDD &lt; 34,522. Fase 3: 34,522 ≤ INDD ≤ 47,385.</p>
+ <p>© 2026 Yoan Hernández Flores. Facultad de Turismo, Universidad de La Habana.</p></body></html>`;
+ downloadBlob('\ufeff'+workbook,"application/vnd.ms-excel;charset=utf-8",`SIGEDT_CUBA_${(r.destination||"destino").replace(/[^a-z0-9-_]/gi,"_")}_INDD.xls`);
+}
+document.getElementById("analyze").onclick=analyze;
+document.getElementById("print").onclick=()=>{
+ if(!latest){alert("Primero procesa una evaluación.");return;}
+ // The browser's print dialog allows a direct "Save as PDF" download and preserves the report layout.
+ window.print();
+};
+document.getElementById("exportExcel").onclick=exportExcel;
+document.getElementById("demo").onclick=()=>{document.getElementById("destination").value="Destino de demostración";document.getElementById("period").value="Caso ficticio";allIndicators.forEach((v,i)=>{let score=[2,1,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2][i];state["ind"+i]={score:String(score),value:"Dato ficticio de demostración",source:"Ejemplo de prueba (no real)"};let root=document.querySelector(`[data-id="ind${i}"][data-field="score"]`);if(root)root.value=score;let a=document.querySelector(`[data-id="ind${i}"][data-field="value"]`);if(a)a.value="Dato ficticio de demostración";let b=document.querySelector(`[data-id="ind${i}"][data-field="source"]`);if(b)b.value="Ejemplo de prueba";});progress();};
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([localStorage.getItem("sigedtCuba")||"[]"],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SIGEDT_CUBA_historial.json";a.click();URL.revokeObjectURL(a.href);};
+document.getElementById("importData").onclick=()=>document.getElementById("importFile").click();document.getElementById("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const incoming=JSON.parse(rd.result);if(!Array.isArray(incoming))throw new Error("Formato no válido");const current=JSON.parse(localStorage.getItem("sigedtCuba")||"[]");localStorage.setItem("sigedtCuba",JSON.stringify([...incoming,...current]));renderHistory();updateCount();alert(`Se importaron ${incoming.length} evaluaciones. Revisa posibles duplicados.`);}catch(err){alert("No se pudo importar el archivo JSON: "+err.message);}e.target.value="";};rd.readAsText(f);};
+document.getElementById("runComparison").onclick=runComparison;document.getElementById("runEvolution").onclick=runEvolution;document.getElementById("exportEvolution").onclick=exportEvolution;document.getElementById("printEvolution").onclick=()=>{if(evolutionSeries.length<2){alert("Primero genera la evolución temporal.");return;}document.body.classList.add("print-evolution");window.print();};window.addEventListener("afterprint",()=>document.body.classList.remove("print-evolution"));document.getElementById("exportComparison").onclick=exportComparison;document.getElementById("printComparison").onclick=()=>{if(comparisonResults.length<2){alert("Primero genera una comparación.");return;}document.body.classList.add("print-comparison");window.print();};window.addEventListener("afterprint",()=>document.body.classList.remove("print-comparison"));
+
+let evolutionSeries=[];
+function periodSortValue(v){let s=String(v.period||"");let m=s.match(/(19|20)\d{2}/);return m?Number(m[0]):Number.MAX_SAFE_INTEGER;}
+function renderEvolutionChoices(){
+ const arr=getSavedEvaluations(),sel=document.getElementById("evolutionDestination");
+ const names=[...new Set(arr.map(r=>(r.destination||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+ sel.innerHTML='<option value="">Selecciona un destino</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+ document.getElementById("evolutionOutput").innerHTML="";evolutionSeries=[];
+ document.getElementById("exportEvolution").disabled=true;document.getElementById("printEvolution").disabled=true;
+ if(!names.length)document.getElementById("evolutionOutput").innerHTML='<div class="empty-state">Todavía no hay evaluaciones guardadas. Registra un destino para comenzar su seguimiento temporal.</div>';
+}
+function runEvolution(){
+ const name=document.getElementById("evolutionDestination").value;
+ if(!name){alert("Selecciona un destino.");return;}
+ const arr=getSavedEvaluations().filter(r=>(r.destination||"").trim()===name).sort((a,b)=>periodSortValue(a)-periodSortValue(b)||new Date(a.date)-new Date(b.date));
+ if(arr.length<2){alert("Este destino necesita al menos dos evaluaciones guardadas en períodos diferentes.");return;}
+ const periods=arr.map(r=>String(r.period||"Sin período"));
+ if(new Set(periods).size<2){alert("Las evaluaciones seleccionadas deben corresponder a períodos diferentes. Revisa el campo «Período de evaluación» al registrar cada diagnóstico.");return;}
+ evolutionSeries=arr;
+ const first=Number(arr[0].total),last=Number(arr[arr.length-1].total),delta=last-first,pct=first?delta/first*100:0;
+ const direction=delta>0.0005?"Mejora":delta< -0.0005?"Retroceso":"Estabilidad";
+ const trendClass=delta>0.0005?"trend-up":delta< -0.0005?"trend-down":"trend-flat";
+ const min=15.795,max=47.385,chartW=850,chartH=260,left=62,right=25,top=24,bottom=48,innerW=chartW-left-right,innerH=chartH-top-bottom;
+ const x=i=>left+(arr.length===1?0:i*innerW/(arr.length-1));
+ const y=v=>top+(max-v)/(max-min)*innerH;
+ const grid=[15.795,24.658,34.522,47.385].map(v=>`<line x1="${left}" y1="${y(v)}" x2="${chartW-right}" y2="${y(v)}" stroke="#e7edf1"/><text x="${left-9}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#81919e">${v.toFixed(3)}</text>`).join("");
+ const points=arr.map((r,i)=>`${x(i)},${y(Number(r.total))}`).join(" ");
+ const circles=arr.map((r,i)=>`<circle cx="${x(i)}" cy="${y(Number(r.total))}" r="5.5" fill="#16a69b" stroke="#fff" stroke-width="2"><title>${esc(r.period)}: ${Number(r.total).toFixed(3)} · ${phaseName(r.phase)}</title></circle><text x="${x(i)}" y="${chartH-17}" text-anchor="middle" font-size="10" fill="#667d8d">${esc(r.period||"Sin período")}</text>`).join("");
+ const phaseLines=[24.658,34.522].map(v=>`<line x1="${left}" y1="${y(v)}" x2="${chartW-right}" y2="${y(v)}" stroke="#d7a34b" stroke-dasharray="5 4"/>`).join("");
+ const dimensionRows=dims.map(([d])=>{let cells=arr.map(r=>{let z=(r.dimres||[]).find(x=>x.name===d);return z?Number(z.score).toFixed(3):"—";});return `<tr><td>${esc(d)}</td>${cells.map(v=>`<td>${v}</td>`).join("")}</tr>`;}).join("");
+ const indicatorRows=allIndicators.map((ind,i)=>{let vals=arr.map(r=>{let z=(r.rows||[]).find(x=>x.id==="ind"+i)||(r.rows||[])[i];return z?`Fase ${z.score} · ${Number(z.contribution).toFixed(3)}`:"—";});return `<tr><td>${esc(ind.variable)} · ${esc(ind.indicator)}</td>${vals.map(v=>`<td>${v}</td>`).join("")}</tr>`;}).join("");
+ const headers=arr.map(r=>`<th>${esc(r.period||"Sin período")}<br><small>INDD ${Number(r.total).toFixed(3)}</small></th>`).join("");
+ document.getElementById("evolutionOutput").innerHTML=`
+ <div class="evolution-kpis"><div class="evolution-kpi"><small>DESTINO SELECCIONADO</small><strong>${esc(name)}</strong><span>${arr.length} evaluaciones · ${esc(periods[0])} a ${esc(periods[periods.length-1])}</span></div><div class="evolution-kpi"><small>CAMBIO DEL INDD ENTRE EXTREMOS</small><strong class="${trendClass}">${delta>0?"+":""}${delta.toFixed(3)}</strong><span>${pct>0?"+":""}${pct.toFixed(2)} % · ${direction}</span></div><div class="evolution-kpi"><small>FASE MÁS RECIENTE</small><strong>${phaseName(arr[arr.length-1].phase)}</strong><span>INDD ${last.toFixed(3)}</span></div></div>
+ <div class="evolution-card"><h3>Trayectoria del INDD</h3><svg class="evolution-chart" viewBox="0 0 ${chartW} ${chartH}" role="img" aria-label="Evolución temporal del INDD">${grid}${phaseLines}<polyline points="${points}" fill="none" stroke="#16a69b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${circles}</svg><div class="evolution-legend"><span><i></i> INDD registrado</span><span>— — Umbrales de cambio de fase</span></div><p class="muted">Los puntos representan evaluaciones efectivamente registradas. La línea solo conecta observaciones; no estima valores de años sin evaluación.</p></div>
+ <div class="evolution-card evolution-table"><h3>Historial de resultados</h3><table><thead><tr><th>Período</th><th>Fecha de registro</th><th>INDD</th><th>Fase</th><th>Variación vs. evaluación anterior</th></tr></thead><tbody>${arr.map((r,i)=>{let d=i?Number(r.total)-Number(arr[i-1].total):null;return `<tr><td>${esc(r.period||"Sin período")}</td><td>${new Date(r.date).toLocaleDateString("es-MX")}</td><td><b>${Number(r.total).toFixed(3)}</b></td><td>${phaseName(r.phase)}</td><td>${d===null?"—":`${d>0?"+":""}${d.toFixed(3)}`}</td></tr>`}).join("")}</tbody></table></div>
+ <div class="evolution-card evolution-table"><h3>Evolución de las ocho dimensiones</h3><table><thead><tr><th>Dimensión</th>${headers}</tr></thead><tbody>${dimensionRows}</tbody></table></div>
+ <div class="evolution-card evolution-table"><h3>Comportamiento de los 17 indicadores</h3><table><thead><tr><th>Variable / indicador</th>${headers}</tr></thead><tbody>${indicatorRows}</tbody></table></div>
+ <div class="compare-help"><b>Interpretación:</b> ${direction} del INDD entre la primera y la última evaluación registrada (${delta>0?"incremento":delta<0?"disminución":"sin variación"} de ${Math.abs(delta).toFixed(3)} puntos). Este cambio describe la trayectoria observada, pero por sí solo no demuestra causalidad ni permite atribuir los cambios a una intervención específica. Verifica que las fuentes, definiciones operativas y períodos sean comparables.</div>`;
+ document.getElementById("exportEvolution").disabled=false;document.getElementById("printEvolution").disabled=false;
+}
+function exportEvolution(){
+ if(evolutionSeries.length<2){alert("Primero genera la evolución temporal.");return;}
+ const arr=evolutionSeries, name=arr[0].destination;
+ const escX=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const h=arr.map(r=>`<th>${escX(r.period||"Sin período")}</th>`).join("");
+ const general=[`<tr><td>INDD</td>${arr.map(r=>`<td>${Number(r.total).toFixed(3)}</td>`).join("")}</tr>`,`<tr><td>Fase</td>${arr.map(r=>`<td>${escX(phaseName(r.phase))}</td>`).join("")}</tr>`].join("");
+ const dr=dims.map(([d])=>`<tr><td>${escX(d)}</td>${arr.map(r=>{let v=(r.dimres||[]).find(x=>x.name===d);return `<td>${v?Number(v.score).toFixed(3):""}</td>`}).join("")}</tr>`).join("");
+ const ir=allIndicators.map((v,i)=>`<tr><td>${escX(v.variable)} — ${escX(v.indicator)}</td>${arr.map(r=>{let z=(r.rows||[]).find(x=>x.id==="ind"+i)||(r.rows||[])[i];return `<td>${z?`V=${z.score}; P=${z.weight}; V×P=${Number(z.contribution).toFixed(3)}`:""}</td>`}).join("")}</tr>`).join("");
+ const book=`<html><head><meta charset="UTF-8"></head><body><h1>SIGEDT-CUBA — Evolución temporal</h1><p>Destino: ${escX(name)} · Investigación doctoral No. 152.04.2023 · Autor: Doctorando Yoan Hernández Flores</p><table border="1"><thead><tr><th>Resultado</th>${h}</tr></thead><tbody>${general}</tbody></table><h2>Evolución por dimensiones</h2><table border="1"><thead><tr><th>Dimensión</th>${h}</tr></thead><tbody>${dr}</tbody></table><h2>Evolución de los 17 indicadores</h2><table border="1"><thead><tr><th>Indicador</th>${h}</tr></thead><tbody>${ir}</tbody></table><p>Las variaciones describen observaciones registradas y no demuestran causalidad. Verificar comparabilidad de fuentes, definiciones y períodos.</p><p>© 2026 Yoan Hernández Flores · Facultad de Turismo, Universidad de La Habana.</p></body></html>`;
+ downloadBlob("\\ufeff"+book,"application/vnd.ms-excel;charset=utf-8",`SIGEDT_CUBA_evolucion_${name.replace(/[^a-z0-9-_]/gi,"_")}.xls`);
+}
+
+
+// Repositorio local de artículos científicos vinculados con la investigación doctoral.
+const PUBLICATIONS_KEY = "sigedtCubaPublications";
+function getPublications(){try{return JSON.parse(localStorage.getItem(PUBLICATIONS_KEY)||"[]");}catch(e){return [];}}
+function savePublications(items){localStorage.setItem(PUBLICATIONS_KEY,JSON.stringify(items));}
+function renderPublications(){
+ const list=document.getElementById("publicationList");if(!list)return;
+ const items=getPublications().sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0));
+ const count=document.getElementById("publicationCount");if(count)count.textContent=items.length+" ARTÍCULO"+(items.length===1?"":"S");
+ if(!items.length){list.innerHTML='<div class="publication-empty"><b>Aún no hay publicaciones registradas.</b><br>Añade los artículos científicos relacionados con la tesis para crear el repositorio de consulta.</div>';return;}
+ list.innerHTML=items.map(p=>{
+  const link=(p.url||"").trim();
+  const safeLink=/^https?:\/\//i.test(link)?link:"";
+  return `<article class="publication-card">
+   <div class="pub-year">${esc(p.year||"AÑO NO INDICADO")} · PUBLICACIÓN CIENTÍFICA</div>
+   <h3>${esc(p.title)}</h3>
+   <div class="pub-meta">${esc(p.authors||"Autoría no indicada")}<br>${esc(p.source||"Fuente editorial no indicada")}</div>
+   <div class="pub-summary">${esc(p.summary||"No se ha incorporado una síntesis.")}</div>
+   ${p.keywords?`<div class="pub-keywords">Palabras clave: ${esc(p.keywords)}</div>`:""}
+   <div class="pub-actions">${safeLink?`<a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">Consultar publicación ↗</a>`:""}
+   <button class="btn-outline" type="button" onclick="editPublication('${p.id}')">Editar</button>
+   <button class="btn-outline" type="button" onclick="deletePublication('${p.id}')">Eliminar</button></div>
+  </article>`;
+ }).join("");
+}
+function resetPublicationForm(){
+ const f=document.getElementById("publicationForm");f.hidden=true;
+ ["publicationId","pubTitle","pubAuthors","pubYear","pubSource","pubUrl","pubSummary","pubKeywords"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("publicationFormTitle").textContent="Registrar publicación";
+}
+window.editPublication=function(id){
+ const p=getPublications().find(x=>x.id===id);if(!p)return;
+ document.getElementById("publicationId").value=p.id;
+ document.getElementById("pubTitle").value=p.title||"";
+ document.getElementById("pubAuthors").value=p.authors||"";
+ document.getElementById("pubYear").value=p.year||"";
+ document.getElementById("pubSource").value=p.source||"";
+ document.getElementById("pubUrl").value=p.url||"";
+ document.getElementById("pubSummary").value=p.summary||"";
+ document.getElementById("pubKeywords").value=p.keywords||"";
+ document.getElementById("publicationFormTitle").textContent="Editar publicación";
+ document.getElementById("publicationForm").hidden=false;
+ document.getElementById("publicationForm").scrollIntoView({behavior:"smooth",block:"start"});
+};
+window.deletePublication=function(id){
+ if(!confirm("¿Eliminar esta publicación del repositorio local?"))return;
+ savePublications(getPublications().filter(x=>x.id!==id));renderPublications();
+};
+document.getElementById("addPublication").addEventListener("click",()=>{
+ resetPublicationForm();document.getElementById("publicationForm").hidden=false;
+ document.getElementById("publicationForm").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("cancelPublication").addEventListener("click",resetPublicationForm);
+document.getElementById("savePublication").addEventListener("click",()=>{
+ const title=document.getElementById("pubTitle").value.trim();
+ if(!title){alert("Introduce el título del artículo.");document.getElementById("pubTitle").focus();return;}
+ const url=document.getElementById("pubUrl").value.trim();
+ if(url&&!/^https?:\/\//i.test(url)){alert("El enlace debe comenzar por https:// o http://");return;}
+ const id=document.getElementById("publicationId").value||("pub-"+Date.now()+"-"+Math.random().toString(36).slice(2,7));
+ const item={id,title,authors:document.getElementById("pubAuthors").value.trim(),year:document.getElementById("pubYear").value.trim(),source:document.getElementById("pubSource").value.trim(),url,summary:document.getElementById("pubSummary").value.trim(),keywords:document.getElementById("pubKeywords").value.trim()};
+ const all=getPublications(),index=all.findIndex(x=>x.id===id);if(index>=0)all[index]=item;else all.push(item);
+ savePublications(all);resetPublicationForm();renderPublications();
+});
+document.getElementById("exportPublications").addEventListener("click",()=>{
+ const items=getPublications();if(!items.length){alert("No hay publicaciones para exportar.");return;}
+ const fields=["title","authors","year","source","url","summary","keywords"];
+ const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const csv="\ufeff"+[["Título","Autoría","Año","Revista / fuente","DOI o enlace","Resumen","Palabras clave"],...items.map(p=>fields.map(k=>p[k]||""))].map(row=>row.map(quote).join(";")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SIGEDT_CUBA_publicaciones.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+
+renderVars();renderDimensions();renderMethodTable();updateCount();renderPublications();
+let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;let b=document.getElementById("installBtn");if(b)b.hidden=false;});let ib=document.getElementById("installBtn");if(ib)ib.onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}};
+
+</script>
+</body></html>
