@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>
+try { const r=JSON.parse(sessionStorage.getItem("sigedtModule")||"null"); if(r && ["evaluation","results","history","comparison","evolution","method","publications","about","users"].includes(r.id)) document.documentElement.classList.add("sigedt-restoring"); } catch(_) {}
+</script>
+<style>
+#sigedtBoot{display:none}
+html.sigedt-restoring #sigedtBoot{display:grid;position:fixed;inset:0;z-index:2147483647;place-items:center;background:linear-gradient(145deg,#eef8ff,#d9edf9 60%,#c6e5f4);color:#173d5e;font-family:system-ui,sans-serif}
+html.sigedt-restoring .page{visibility:hidden!important}
+#sigedtBoot .boot-card{text-align:center;padding:30px 42px;border-radius:24px;background:#ffffffa8;border:1px solid #fff;box-shadow:0 12px 40px #285a7b18}
+#sigedtBoot .boot-ring{width:26px;height:26px;border:3px solid #b9dce7;border-top-color:#168b92;border-radius:50%;margin:0 auto 15px;animation:sigedtSpin .8s linear infinite}
+#sigedtBoot small{display:block;margin-top:7px;color:#526c80}
+@keyframes sigedtSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#sigedtBoot .boot-ring{animation:none}}
+</style>
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102b46">
 <style>
@@ -161,6 +175,7 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
 </style>
 <style>.auditView{font-size:14px;line-height:1.45}.auditView h3{font-size:17px;margin:24px 0 10px}.auditIntro,.auditNote{color:#526e83}.auditNote{font-size:12px}.auditGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}.auditGrid>div{background:#e8f3fc;border-radius:12px;padding:12px;overflow-wrap:anywhere}.auditGrid small,.auditGrid strong{display:block}.auditGrid small{color:#526e83}.auditStats strong{font-size:25px}.auditCard{border:1px solid #c9dfef;background:#ffffffb8;border-radius:15px;padding:14px;margin:10px 0}.auditMeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.auditMeta time{color:#526e83;font-size:12px}.auditBadge{display:inline-block;background:#dcefeb;color:#126b65;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700}.auditBatch>summary,.auditIndicator>summary{cursor:pointer;overflow-wrap:anywhere}.auditBatch>summary span{display:block;color:#526e83;font-size:12px;margin:4px 0}.auditIndicator{border-top:1px solid #dce9f3;padding:10px 0}.auditIndicator .auditBadge{margin:4px}.auditRaw{font-size:12px;color:#526e83;margin:8px 0}.auditRaw pre{background:#eaf3fa;padding:10px;border-radius:8px;max-height:220px;overflow:auto}.auditTable{overflow:auto}.auditTable table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}.auditTable th,.auditTable td{text-align:left;padding:7px;border-bottom:1px solid #dce9f3;overflow-wrap:anywhere;vertical-align:top}</style></head>
 <body>
+<div id="sigedtBoot" role="status" aria-live="polite"><div class="boot-card"><div class="boot-ring" aria-hidden="true"></div><strong>SIGEDT-CUBA</strong><small>Recuperando tu espacio de trabajo…</small></div></div>
 <aside class="sidebar">
   <div class="logo"><div class="logo-icon">SIG<span>DT</span></div><div><b>SIGEDT-CUBA</b><small>GESTIÓN Y EVALUACIÓN TURÍSTICA</small></div></div>
   <div class="side-label">ESPACIO DE TRABAJO</div>
@@ -473,7 +488,7 @@ let restorePending=true;
 const routeKey="sigedtModule";
 function readRoute(){try{return JSON.parse(sessionStorage.getItem(routeKey)||"null");}catch(_){return null;}}
 function rememberModule(id){if(restorePending)return;try{sessionStorage.setItem(routeKey,JSON.stringify({id,report:id==="results"?latest?._cloudId||null:null}));}catch(_){}}
-function restoreModule(){if(!restorePending)return;restorePending=false;const route=readRoute();if(!route)return;let id=route.id;if(id==="users"&&!historyAdmin)id="dashboard";if(id==="results"){const r=cloudEvaluations.find(x=>x._cloudId===route.report);if(r)renderReport(r);else id="history";}if(document.getElementById(id)?.classList.contains("page"))go(id);}
+function restoreModule(){if(!restorePending)return;restorePending=false;try{const route=readRoute();if(!route)return;let id=route.id;if(id==="users"&&!historyAdmin)id="dashboard";if(id==="results"){const r=cloudEvaluations.find(x=>x._cloudId===route.report);if(r)renderReport(r);else id="history";}if(document.getElementById(id)?.classList.contains("page"))go(id);}finally{document.documentElement.classList.remove("sigedt-restoring");}}
 
 function go(id){if(id==="users"&&!historyAdmin)return;rememberModule(id);document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===id));document.getElementById("crumb").textContent=({dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica",about:"Acerca de SIGEDT-CUBA",users:"Administración de usuarios"})[id]||id;if(id==="history")renderHistory();if(id==="comparison")renderComparisonChoices();if(id==="evolution")renderEvolutionChoices();if(id==="dashboard")updateCount();if(id==="publications"&&window.renderPublications)window.renderPublications();window.scrollTo({top:0,behavior:"smooth"});}
 window.go = go;
@@ -794,6 +809,7 @@ document.getElementById("exportPublications").addEventListener("click",()=>{
 });
 
 renderVars();renderDimensions();renderMethodTable();updateCount();renderPublications();initCloud();
+setTimeout(()=>{if(restorePending)restoreModule();},15000);
 let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;let b=document.getElementById("installBtn");if(b)b.hidden=false;});let ib=document.getElementById("installBtn");if(ib)ib.onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}};
 
 </script>
