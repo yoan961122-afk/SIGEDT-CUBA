@@ -221,7 +221,7 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
  <div class="page-heading"><div><div class="overline">MÓDULO 02 / RESULTADOS</div><h1>Diagnóstico del destino</h1><p>Lectura integrada de las variables y dimensiones evaluadas.</p></div><div class="report-actions"><button id="exportExcel" class="btn-outline">▦ Descargar Excel</button><button id="print" class="btn-primary">↓ Descargar PDF</button></div></div><div id="report"></div>
 </section>
 <section id="history" class="page">
- <div class="page-heading"><div><div class="overline">MÓDULO 03 / SEGUIMIENTO</div><h1>Historial de destinos</h1><p>Evaluaciones completas en la nube al iniciar sesión; respaldos locales y registros incompletos identificados por separado.</p></div><div><button id="importData" class="btn-outline">Importar respaldo JSON</button> <button id="exportData" class="btn-outline">Exportar base JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div><div class="history-filters"><input id="historySearch" placeholder="Buscar destino" aria-label="Buscar destino" oninput="renderHistory()"><input id="historyYear" placeholder="Período" aria-label="Período" oninput="renderHistory()"><select id="historyPhase" aria-label="Fase" onchange="renderHistory()"><option value="">Todas las fases</option><option value="1">Fase 1</option><option value="2">Fase 2</option><option value="3">Fase 3</option></select><select id="historyState" aria-label="Estado" onchange="renderHistory()"><option value="">Todos los estados</option><option value="complete">Completas</option><option value="incomplete">Incompletas</option><option value="pending">Pendientes</option><option value="borrador">Borradores</option><option value="en_revision">En revisión</option><option value="requiere_correcciones">Requiere correcciones</option><option value="published">Publicadas</option><option value="archivada">Archivadas</option><option value="local">Locales</option></select></div><div id="historyNotice" role="status" hidden></div><dialog id="historyDeleteDialog"><h2>Confirmar eliminación</h2><p id="historyDeleteText"></p><div class="history-dialog-buttons"><button onclick="document.getElementById('historyDeleteDialog').close()">Cancelar</button><button id="historyDeleteConfirm" class="history-danger">Eliminar</button></div></dialog><div id="savedList" class="history-list"></div>
+ <div class="page-heading"><div><div class="overline">MÓDULO 03 / SEGUIMIENTO</div><h1>Historial de destinos</h1><p>Consulta evaluaciones publicadas sin iniciar sesión. Los registros privados y respaldos locales requieren acceso autorizado.</p></div><div><button id="importData" class="btn-outline">Importar respaldo JSON</button> <button id="exportData" class="btn-outline">Exportar base JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div><div class="history-filters"><input id="historySearch" placeholder="Buscar destino" aria-label="Buscar destino" oninput="renderHistory()"><input id="historyYear" placeholder="Período" aria-label="Período" oninput="renderHistory()"><select id="historyPhase" aria-label="Fase" onchange="renderHistory()"><option value="">Todas las fases</option><option value="1">Fase 1</option><option value="2">Fase 2</option><option value="3">Fase 3</option></select><select id="historyState" aria-label="Estado" onchange="renderHistory()"><option value="">Todos los estados</option><option value="complete">Completas</option><option value="incomplete">Incompletas</option><option value="pending">Pendientes</option><option value="borrador">Borradores</option><option value="en_revision">En revisión</option><option value="requiere_correcciones">Requiere correcciones</option><option value="published">Publicadas</option><option value="archivada">Archivadas</option><option value="local">Locales</option></select></div><div id="historyNotice" role="status" hidden></div><dialog id="historyDeleteDialog"><h2>Confirmar eliminación</h2><p id="historyDeleteText"></p><div class="history-dialog-buttons"><button onclick="document.getElementById('historyDeleteDialog').close()">Cancelar</button><button id="historyDeleteConfirm" class="history-danger">Eliminar</button></div></dialog><div id="savedList" class="history-list"></div>
 </section>
 <section id="comparison" class="page">
  <div class="page-heading"><div><div class="overline">MÓDULO 04 / ANÁLISIS COMPARATIVO</div><h1>Comparación de destinos</h1><p>Contrasta evaluaciones guardadas, períodos y perfiles multidimensionales.</p></div><span class="tag">INDD · 8 DIMENSIONES · 17 INDICADORES</span></div>
@@ -335,7 +335,11 @@ async function onAuthChanged(session){
  const version=++historyAuthVersion;
  historyAdmin=false;
  const wd=document.getElementById("workflowDialog");if(wd?.open)wd.close();if(wd)wd.querySelector(".workflowBody").replaceChildren();
+ const previousUser=currentUser?.id||null;
  currentUser=session?.user||null;
+ if(previousUser!==(currentUser?.id||null)){latest=null;document.getElementById("report").replaceChildren();if(!restorePending&&document.getElementById("results").classList.contains("active"))go("history");}
+ document.getElementById("importData").hidden=!currentUser;
+ document.getElementById("exportData").hidden=!currentUser;
  cloudEvaluations=[];incompleteEvaluations=[];renderHistory();
  if(currentUser){try{const {data,error}=await sb.rpc("es_administrador");if(version!==historyAuthVersion)return;historyAdmin=!error&&data===true;}catch(_){historyAdmin=false;}}
  if(version!==historyAuthVersion)return;
@@ -344,12 +348,13 @@ async function onAuthChanged(session){
  document.getElementById("logoutBtn").hidden=!currentUser;
  const av=document.querySelector(".user-avatar");if(av)av.textContent=currentUser?(currentUser.email||"YH").slice(0,2).toUpperCase():"YH";
  setCloudStatus(currentUser?"Conectado · "+(currentUser.email||"usuario"):"Consulta pública · sin sesión",true);
- if(currentUser){await loadCloudEvaluations();}
- else {cloudEvaluations=[];incompleteEvaluations=[];renderHistory();updateCount();}
+ await loadCloudEvaluations();
+ if(version!==historyAuthVersion)return;
+ restoreModule();
  await loadCloudPublications();
 }
 async function initCloud(){
- if(!sb){setCloudStatus("Sin conexión al servicio",false);return;}
+ if(!sb){setCloudStatus("Sin conexión al servicio",false);restoreModule();return;}
  try{
   const linkType=new URLSearchParams(location.hash.slice(1)).get("type");
   sb.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(session&&(event==="PASSWORD_RECOVERY"||linkType==="invite"||linkType==="recovery")&&!passwordFlow&&authMode!=="change"){passwordFlow=true;openAuth("change");}onAuthChanged(session);},0);});
@@ -357,7 +362,7 @@ async function initCloud(){
   if(session&&(linkType==="invite"||linkType==="recovery")){passwordFlow=true;openAuth("change");}
   await onAuthChanged(session);
 
- }catch(e){setCloudStatus("Error de conexión",false);console.error(e);}
+ }catch(e){setCloudStatus("Error de conexión",false);console.error(e);restoreModule();}
 }
 function evaluationToCloud(r){
  return {
@@ -378,11 +383,13 @@ async function saveEvaluationCloud(r){
 }
 let incompleteEvaluations=[];
 async function loadCloudEvaluations(){
- if(!sb||!currentUser)return;
- const uid=currentUser.id;
+ if(!sb)return;
+ const uid=currentUser?.id||null, generation=historyAuthVersion;
  try{
- const {data,error}=await sb.from("evaluaciones").select("id,periodo,indd,fase,estado,observaciones,created_at,responsable,version,observaciones_revision,fecha_actualizacion,destinos(nombre,territorio),resultados_indicadores(valor_observado,valoracion,ponderacion_aplicada,contribucion,fuente,observaciones,indicadores(indicador,codigo))").order("created_at",{ascending:false});if(error)throw error;
- if(currentUser?.id!==uid)return;
+ let query=sb.from("evaluaciones").select("id,periodo,indd,fase,estado,observaciones,created_at,responsable,version,observaciones_revision,fecha_actualizacion,destinos(nombre,territorio),resultados_indicadores(valor_observado,valoracion,ponderacion_aplicada,contribucion,fuente,observaciones,indicadores(indicador,codigo))").order("created_at",{ascending:false});
+ if(!uid)query=query.eq("estado","publicada");
+ const {data,error}=await query;if(error)throw error;
+ if((currentUser?.id||null)!==uid||generation!==historyAuthVersion)return;
  cloudEvaluations=[];incompleteEvaluations=[];
  for(const e of data||[]){let extra={};try{extra=JSON.parse(e.observaciones||"{}")||{};}catch(_){}
  const base={destination:e.destinos?.nombre||"Destino",territory:e.destinos?.territorio||"",period:e.periodo,responsible:extra.responsible||"",date:extra.date||e.created_at,_cloudId:e.id,estado:e.estado,version:e.version,owner:e.responsable,review:e.observaciones_revision,updated:e.fecha_actualizacion,phase:Number(e.fase)};
@@ -392,7 +399,9 @@ async function loadCloudEvaluations(){
  incompleteEvaluations.push({...base,count:rr.length});
  }
  renderHistory();updateCount();
- }catch(e){console.error(e);setCloudStatus("Error al cargar evaluaciones: "+e.message,false);}
+ if(document.getElementById("comparison").classList.contains("active"))renderComparisonChoices();
+ if(document.getElementById("evolution").classList.contains("active"))renderEvolutionChoices();
+ }catch(e){console.error(e);if(generation===historyAuthVersion)setCloudStatus("Error al cargar evaluaciones: "+e.message,false);}
 }
 async function loadCloudPublications(){
  if(!sb)return;
@@ -460,9 +469,15 @@ const recommendations={
 "Calidad de los productos/servicios":"Establecer estándares, auditorías de calidad, formación y seguimiento de la experiencia del visitante."
 };
 const state={};let latest=null;
-function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===id));document.getElementById("crumb").textContent=({dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica",about:"Acerca de SIGEDT-CUBA",users:"Administración de usuarios"})[id]||id;if(id==="history")renderHistory();if(id==="comparison")renderComparisonChoices();if(id==="evolution")renderEvolutionChoices();if(id==="dashboard")updateCount();if(id==="publications"&&window.renderPublications)window.renderPublications();window.scrollTo({top:0,behavior:"smooth"});}
+let restorePending=true;
+const routeKey="sigedtModule";
+function readRoute(){try{return JSON.parse(sessionStorage.getItem(routeKey)||"null");}catch(_){return null;}}
+function rememberModule(id){if(restorePending)return;try{sessionStorage.setItem(routeKey,JSON.stringify({id,report:id==="results"?latest?._cloudId||null:null}));}catch(_){}}
+function restoreModule(){if(!restorePending)return;restorePending=false;const route=readRoute();if(!route)return;let id=route.id;if(id==="users"&&!historyAdmin)id="dashboard";if(id==="results"){const r=cloudEvaluations.find(x=>x._cloudId===route.report);if(r)renderReport(r);else id="history";}if(document.getElementById(id)?.classList.contains("page"))go(id);}
+
+function go(id){if(id==="users"&&!historyAdmin)return;rememberModule(id);document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===id));document.getElementById("crumb").textContent=({dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica",about:"Acerca de SIGEDT-CUBA",users:"Administración de usuarios"})[id]||id;if(id==="history")renderHistory();if(id==="comparison")renderComparisonChoices();if(id==="evolution")renderEvolutionChoices();if(id==="dashboard")updateCount();if(id==="publications"&&window.renderPublications)window.renderPublications();window.scrollTo({top:0,behavior:"smooth"});}
 window.go = go;
-document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>go(n.dataset.tab)));
+window.__sigedtNavigate=id=>{go(id);return false;};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function phaseName(n){return ["","Fase 1 · Crecimiento","Fase 2 · Desarrollo básico","Fase 3 · Alta coherencia demanda-oferta"][n]||"Sin clasificar";}
 function renderVars(){
@@ -561,18 +576,18 @@ function renderHistory(){
  const el=document.getElementById("savedList");if(!el)return;
  const q=document.getElementById("historySearch").value.trim().toLowerCase(), year=document.getElementById("historyYear").value.trim(), phase=document.getElementById("historyPhase").value, state=document.getElementById("historyState").value;
  const entries=[];
- getSavedEvaluations().forEach((r,i)=>entries.push({r,i,type:currentUser?"complete":"local"}));
+ getSavedEvaluations().forEach((r,i)=>entries.push({r,i,type:"complete"}));
  if(currentUser){incompleteEvaluations.forEach((r,i)=>entries.push({r,i,type:"incomplete"}));localEvaluations().forEach((r,i)=>{if(!r._cloudId)entries.push({r,i,type:"pending"});});}
  const filtered=entries.filter(({r,type})=>(!q||String(r.destination).toLowerCase().includes(q))&&(!year||String(r.period)===year)&&(!phase||String(r.phase)===phase)&&(!state||state===type||(state==="published"&&r.estado==="publicada")||state===r.estado));
- el.innerHTML=filtered.map(({r,i,type})=>{const label=type==="incomplete"?"Incompleta":type==="pending"?"Pendiente":type==="local"?"Local":workflowLabels[r.estado]||"Completa";const detail=type==="incomplete"?`${r.count}/17 resultados · excluida del análisis`:type==="pending"?"Respaldo local sin sincronizar":`INDD ${Number(r.total).toFixed(3)} · ${phaseName(r.phase)}`;const actions=(type==="complete"||type==="local"?`<button onclick="viewSaved(${i})">Abrir diagnóstico</button><button onclick="savedExport(${i},false)">Descargar Excel</button><button onclick="savedExport(${i},true)">Guardar PDF</button>`:type==="pending"?`<button onclick="retryLocal(${i})">Reintentar envío</button>`:"")+workflowActions(r,type)+(historyAdmin?`<button class="history-danger" onclick="askHistoryDelete('${type}',${i})">Eliminar ${type==="pending"||type==="local"?"respaldo":"evaluación"}</button>`:"");return `<div class="history-item"><div><b>${esc(r.destination)} · ${esc(r.period)}</b><small>${esc(r.territory)} · ${esc(detail)}</small><span class="history-badge ${type}">${label}</span>${r._cloudId?` <span class="history-badge">v${esc(r.version)} · Supabase</span><small>${esc(r.responsible||"Responsable no indicado")} · ${esc(r.updated||r.date||"")}</small>${r.review?`<small>Observaciones: ${esc(r.review)}</small>`:""}`:""}</div>${(type==="complete"||type==="local")?`<button class="btn" onclick="viewSaved(${i})">Ver informe</button>`:""}${actions?`<details class="history-actions"><summary aria-label="Acciones">···</summary><div>${actions}</div></details>`:""}</div>`;}).join("")||'<div class="empty-state">No hay registros que coincidan.</div>';
+ el.innerHTML=filtered.map(({r,i,type})=>{const label=type==="incomplete"?"Incompleta":type==="pending"?"Pendiente":type==="local"?"Local":workflowLabels[r.estado]||"Completa";const detail=type==="incomplete"?`${r.count}/17 resultados · excluida del análisis`:type==="pending"?"Respaldo local sin sincronizar":`INDD ${Number(r.total).toFixed(3)} · ${phaseName(r.phase)}`;const actions=(type==="complete"||type==="local"?`<button onclick="viewSaved(${i})">Abrir diagnóstico</button><button onclick="savedExport(${i},false)">Descargar Excel</button><button onclick="savedExport(${i},true)">Guardar PDF</button>`:type==="pending"?`<button onclick="retryLocal(${i})">Reintentar envío</button>`:"")+workflowActions(r,type)+(historyAdmin?`<button class="history-danger" onclick="askHistoryDelete('${type}',${i})">Eliminar ${type==="pending"||type==="local"?"respaldo":"evaluación"}</button>`:"");return `<div class="history-item"><div><b>${esc(r.destination)} · ${esc(r.period)}</b><small>${esc(r.territory)} · ${esc(detail)}</small><span class="history-badge ${type}">${label}</span>${r._cloudId?` <span class="history-badge">v${esc(r.version)} · Supabase</span><small>${esc(r.responsible||"Responsable no indicado")} · ${esc(r.updated||r.date||"")}</small>${currentUser&&(historyAdmin||r.owner===currentUser.id)&&r.review?`<small>Observaciones: ${esc(r.review)}</small>`:""}`:""}</div>${(type==="complete"||type==="local")?`<button class="btn" onclick="viewSaved(${i})">Ver informe</button>`:""}${actions?`<details class="history-actions"><summary aria-label="Acciones">···</summary><div>${actions}</div></details>`:""}</div>`;}).join("")||'<div class="empty-state">No hay registros que coincidan.</div>';
 }
 window.askHistoryDelete=(type,i)=>{if(!historyAdmin||!currentUser)return;const local=type==="pending"||type==="local";const r=(local?localEvaluations():type==="incomplete"?incompleteEvaluations:cloudEvaluations)[i];if(!r)return;const dialog=document.getElementById("historyDeleteDialog");document.getElementById("historyDeleteText").textContent=`Eliminar ${r.destination} · ${r.period}? ${local?"Solo se borrará este respaldo del dispositivo.":"Se eliminará definitivamente la evaluación y sus resultados de Supabase. El destino y los respaldos locales se conservarán."}`;const btn=document.getElementById("historyDeleteConfirm");const uid=currentUser.id;const snapshot=JSON.stringify(r);btn.onclick=async()=>{if(!historyAdmin||currentUser?.id!==uid){dialog.close();return;}btn.disabled=true;try{if(local){const list=localEvaluations();if(JSON.stringify(list[i])!==snapshot||syncing.has(r.date))throw Error("El respaldo cambió o está sincronizándose. Actualiza el historial.");list.splice(i,1);localStorage.setItem("sigedtCuba",JSON.stringify(list));}else{const {data,error}=await sb.from("evaluaciones").delete().eq("id",r._cloudId).select("id");if(error)throw error;if(data?.length!==1)throw Error("No se confirmó la eliminación. Revisa los permisos.");cloudEvaluations=cloudEvaluations.filter(x=>x._cloudId!==r._cloudId);incompleteEvaluations=incompleteEvaluations.filter(x=>x._cloudId!==r._cloudId);await loadCloudEvaluations();}renderHistory();updateCount();dialog.close();historyNotice("Registro eliminado correctamente.");}catch(e){dialog.close();historyNotice("No se pudo eliminar: "+e.message);}finally{btn.disabled=false;}};dialog.showModal();};
 window.viewSaved=i=>{const r=getSavedEvaluations()[i];if(r){renderReport(r);go("results");}};
-function updateCount(){let a=currentUser?cloudEvaluations:JSON.parse(localStorage.getItem("sigedtCuba")||"[]");let c=document.getElementById("countSaved");if(c)c.innerHTML=`${String(a.length).padStart(2,"0")} <span>registradas</span>`;}
+function updateCount(){let a=getSavedEvaluations();let c=document.getElementById("countSaved");if(c)c.innerHTML=`${String(a.length).padStart(2,"0")} <span>registradas</span>`;}
 
 let comparisonSelection=[];
 let comparisonResults=[];
-function getSavedEvaluations(){return currentUser?cloudEvaluations:JSON.parse(localStorage.getItem("sigedtCuba")||"[]");}
+function getSavedEvaluations(){return cloudEvaluations;}
 function renderComparisonChoices(){
  const arr=getSavedEvaluations(),el=document.getElementById("comparisonChoices");
  comparisonSelection=[];comparisonResults=[];
