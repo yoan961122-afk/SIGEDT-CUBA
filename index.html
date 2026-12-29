@@ -346,13 +346,22 @@ $account("profileOpen").onclick=async()=>{$account("profileModal").hidden=false;
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
  if(sb) await sb.auth.signOut();
 });
-async function onAuthChanged(session){
+let authInitialized=false;
+async function onAuthChanged(session,event){
+ const incoming=session?.user||null;
+ // Supabase emits SIGNED_IN again when a tab regains focus.
+ // A token renewal or repeated sign-in is not a navigation event.
+ if(authInitialized && (currentUser?.id||null)===(incoming?.id||null) && event!=="USER_UPDATED" && event!=="PASSWORD_RECOVERY" && event!=="SIGNED_OUT"){
+  currentUser=incoming;
+  return;
+ }
+ authInitialized=true;
  const version=++historyAuthVersion;
  historyAdmin=false;
  const wd=document.getElementById("workflowDialog");if(wd?.open)wd.close();if(wd)wd.querySelector(".workflowBody").replaceChildren();
  const previousUser=currentUser?.id||null;
  currentUser=session?.user||null;
- if(previousUser!==(currentUser?.id||null)){latest=null;document.getElementById("report").replaceChildren();if(!restorePending&&document.getElementById("results").classList.contains("active"))go("history");}
+ if(previousUser!==(currentUser?.id||null)){if(!restorePending){try{sessionStorage.removeItem(routeKey);}catch(_){}}latest=null;document.getElementById("report").replaceChildren();if(!restorePending&&document.getElementById("results").classList.contains("active"))go("history");}
  document.getElementById("importData").hidden=!currentUser;
  document.getElementById("exportData").hidden=!currentUser;
  cloudEvaluations=[];incompleteEvaluations=[];renderHistory();
@@ -372,7 +381,7 @@ async function initCloud(){
  if(!sb){setCloudStatus("Sin conexión al servicio",false);restoreModule();return;}
  try{
   const linkType=new URLSearchParams(location.hash.slice(1)).get("type");
-  sb.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(session&&(event==="PASSWORD_RECOVERY"||linkType==="invite"||linkType==="recovery")&&!passwordFlow&&authMode!=="change"){passwordFlow=true;openAuth("change");}onAuthChanged(session);},0);});
+  sb.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(session&&(event==="PASSWORD_RECOVERY"||linkType==="invite"||linkType==="recovery")&&!passwordFlow&&authMode!=="change"){passwordFlow=true;openAuth("change");}onAuthChanged(session,event);},0);});
   const {data:{session}}=await sb.auth.getSession();
   if(session&&(linkType==="invite"||linkType==="recovery")){passwordFlow=true;openAuth("change");}
   await onAuthChanged(session);
@@ -487,8 +496,8 @@ const state={};let latest=null;
 let restorePending=true;
 const routeKey="sigedtModule";
 function readRoute(){try{return JSON.parse(sessionStorage.getItem(routeKey)||"null");}catch(_){return null;}}
-function rememberModule(id){if(restorePending)return;try{sessionStorage.setItem(routeKey,JSON.stringify({id,report:id==="results"?latest?._cloudId||null:null}));}catch(_){}}
-function restoreModule(){if(!restorePending)return;restorePending=false;try{const route=readRoute();if(!route)return;let id=route.id;if(id==="users"&&!historyAdmin)id="dashboard";if(id==="results"){const r=cloudEvaluations.find(x=>x._cloudId===route.report);if(r)renderReport(r);else id="history";}if(document.getElementById(id)?.classList.contains("page"))go(id);}finally{document.documentElement.classList.remove("sigedt-restoring");}}
+function rememberModule(id){if(restorePending)return;try{sessionStorage.setItem(routeKey,JSON.stringify({id,owner:currentUser?.id||null,report:id==="results"?latest?._cloudId||null:null}));}catch(_){}}
+function restoreModule(){if(!restorePending)return;restorePending=false;try{const route=readRoute();if(!route)return;if(route.owner!==undefined&&route.owner!==(currentUser?.id||null))return;let id=route.id;if(id==="users"&&!historyAdmin)id="dashboard";if(id==="results"){const r=cloudEvaluations.find(x=>x._cloudId===route.report);if(r)renderReport(r);else id="history";}if(document.getElementById(id)?.classList.contains("page"))go(id);}finally{document.documentElement.classList.remove("sigedt-restoring");}}
 
 function go(id){if(id==="users"&&!historyAdmin)return;rememberModule(id);document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===id));document.getElementById("crumb").textContent=({dashboard:"Panel general",evaluation:"Nueva evaluación",results:"Diagnóstico INDD",history:"Historial de destinos",comparison:"Comparar destinos",evolution:"Evolución temporal",method:"Modelo científico",publications:"Producción científica",about:"Acerca de SIGEDT-CUBA",users:"Administración de usuarios"})[id]||id;if(id==="history")renderHistory();if(id==="comparison")renderComparisonChoices();if(id==="evolution")renderEvolutionChoices();if(id==="dashboard")updateCount();if(id==="publications"&&window.renderPublications)window.renderPublications();window.scrollTo({top:0,behavior:"smooth"});}
 window.go = go;
