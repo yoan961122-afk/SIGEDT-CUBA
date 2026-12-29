@@ -146,7 +146,7 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
 @media print{.sidebar{display:none!important}}
 </style>
 <style id="sigedt-about">.about-hero{min-height:0;margin-bottom:20px}.about-hero h1{font-size:clamp(25px,3vw,42px);max-width:850px;line-height:1.2}.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.about-grid h2,.about-detail h2{font-size:21px;line-height:1.4;margin:10px 0}.about-grid p,.about-detail p{line-height:1.65;margin:10px 0}.about-detail{margin-top:16px}.about-detail .btn-primary{margin-top:10px}@media screen and (max-width:760px){.about-grid{grid-template-columns:1fr}main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}}@media screen and (min-width:761px){.sidebar{overflow-y:auto}}</style>
-<style>.history-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:16px 0}.history-filters input,.history-filters select{min-width:0;width:100%;padding:12px;border:1px solid #fff;border-radius:16px;background:#ffffffa8;color:#174765}.history-badge{display:inline-block;margin-top:7px;padding:4px 10px;border-radius:20px;background:#d8f3e8;color:#146b55;font-size:11px;font-weight:700}.history-badge.incomplete{background:#ffecd1;color:#92500c}.history-badge.pending,.history-badge.local{background:#dcecff;color:#205b9a}.history-actions{flex-shrink:0;max-width:100%}.history-actions summary{cursor:pointer;list-style:none;font-size:24px;padding:6px 16px;border-radius:20px;background:#ffffffa0}.history-actions div{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}.history-danger{color:#a52b3c!important;background:#ffe7eb!important}#historyDeleteDialog{border:1px solid white;border-radius:24px;background:#eef8fff2;color:#183d57;padding:24px;width:min(90vw,460px);box-shadow:0 20px 70px #16476c55}#historyDeleteDialog::backdrop{background:#183d5755;backdrop-filter:blur(8px)}.history-dialog-buttons{display:flex;justify-content:flex-end;gap:10px}.history-dialog-buttons button{padding:12px;border:0;border-radius:14px;cursor:pointer}#historyNotice:not([hidden]){position:fixed;bottom:100px;right:20px;z-index:9999;max-width:85vw;padding:16px;border-radius:18px;background:#eaf8fff5;box-shadow:0 8px 30px #16476c44;animation:historyIn .25s ease}@keyframes historyIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(max-width:700px){.history-filters{grid-template-columns:1fr 1fr}.history-actions div{flex-direction:column}}@media(prefers-reduced-motion:reduce){#historyNotice{animation:none}}</style></head>
+<style>.history-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:16px 0}.history-filters input,.history-filters select{min-width:0;width:100%;padding:12px;border:1px solid #fff;border-radius:16px;background:#ffffffa8;color:#174765}.history-badge{display:inline-block;margin-top:7px;padding:4px 10px;border-radius:20px;background:#d8f3e8;color:#146b55;font-size:11px;font-weight:700}.history-badge.incomplete{background:#ffecd1;color:#92500c}.history-badge.pending,.history-badge.local{background:#dcecff;color:#205b9a}.history-actions{flex-shrink:0;max-width:100%}.history-actions summary{cursor:pointer;list-style:none;font-size:24px;padding:6px 16px;border-radius:20px;background:#ffffffa0}.history-actions div{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}.history-danger{color:#a52b3c!important;background:#ffe7eb!important}#historyDeleteDialog{border:1px solid white;border-radius:24px;background:#eef8fff2;color:#183d57;padding:24px;width:min(90vw,460px);box-shadow:0 20px 70px #16476c55}#historyDeleteDialog::backdrop{background:#183d5755;backdrop-filter:blur(8px)}.history-dialog-buttons{display:flex;justify-content:flex-end;gap:10px}.history-dialog-buttons button{padding:12px;border:0;border-radius:14px;cursor:pointer}#historyNotice:not([hidden]){position:fixed;bottom:100px;right:20px;z-index:9999;max-width:85vw;padding:16px;border-radius:18px;background:#eaf8fff5;box-shadow:0 8px 30px #16476c44;animation:historyIn .25s ease}@keyframes historyIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(max-width:700px){.history-filters{grid-template-columns:1fr 1fr}.history-actions div{flex-direction:column}}@media(prefers-reduced-motion:reduce){#historyNotice{animation:none}}</style><style>.account-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.account-links button{border:0;background:transparent;color:#17649b;font-weight:700;cursor:pointer;padding:10px}.account-box{max-height:90dvh;overflow:auto;width:min(700px,95vw)}.account-box p{overflow-wrap:anywhere}.account-user{padding:14px;margin:10px 0;border:1px solid white;border-radius:18px;background:#ffffff80}.account-user button{margin-top:8px}.auth-box [hidden],#profileOpen[hidden]{display:none!important}.auth-box{max-height:90dvh;overflow:auto}</style></head>
 <body>
 <aside class="sidebar">
   <div class="logo"><div class="logo-icon">SIG<span>DT</span></div><div><b>SIGEDT-CUBA</b><small>GESTIÓN Y EVALUACIÓN TURÍSTICA</small></div></div>
@@ -164,23 +164,23 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
 <div class="main">
 <header class="topbar"><div class="crumb">SIGEDT-CUBA <span>/</span> <b id="crumb">Panel general</b></div><div class="top-actions"><span class="online" id="connectionStatus"><i></i> Conectando…</span>
 <button id="loginOpen" class="install" type="button">Iniciar sesión</button>
-<button id="logoutBtn" class="install" type="button" hidden>Cerrar sesión</button>
+<button id="profileOpen" class="install" type="button" hidden>Mi perfil</button><button id="logoutBtn" class="install" type="button" hidden>Cerrar sesión</button>
 <button id="installBtn" class="install" hidden>＋ Instalar app</button><div class="user-avatar">YH</div></div></header>
 
 <div id="authModal" class="auth-overlay" hidden>
  <div class="auth-box">
   <button id="authClose" class="auth-close" type="button" aria-label="Cerrar">×</button>
   <div class="overline">SIGEDT-CUBA / ACCESO</div>
-  <h2>Iniciar sesión</h2>
-  <p>Acceso para administración y evaluación autorizada.</p>
+  <h2 id="authTitle">Iniciar sesión</h2>
+  <p id="authIntro">Acceso para administración y evaluación autorizada.</p><div id="signupFields" hidden><label>Nombre y apellidos<input id="regNombre" maxlength="150"></label><label>País<input id="regPais" maxlength="100"></label><label>Institución<input id="regInstitucion" maxlength="250"></label><label>Profesión<input id="regProfesion" maxlength="150"></label></div>
   <label>Correo electrónico<input id="authEmail" type="email" autocomplete="username" placeholder="correo@ejemplo.com"></label>
   <label>Contraseña<input id="authPassword" type="password" autocomplete="current-password" placeholder="Contraseña"></label>
-  <button id="authSubmit" class="btn-primary" type="button">Entrar</button>
-  <div id="authMessage" role="status"></div>
+  <label id="confirmWrap" hidden>Confirmar contraseña<input id="authConfirm" type="password" autocomplete="new-password"></label><button id="authSubmit" class="btn-primary" type="button">Entrar</button>
+  <div id="authMessage" role="status"></div><div id="authLinks" class="account-links"><button type="button" id="signupOpen">Crear una cuenta</button><button type="button" id="resetOpen">¿Olvidaste tu contraseña?</button><button type="button" id="backLogin" hidden>Volver a iniciar sesión</button></div>
  </div>
 </div>
 
-<main>
+<div id="profileModal" class="auth-overlay" hidden><div class="auth-box account-box"><button class="auth-close" id="profileClose" type="button" aria-label="Cerrar">×</button><div class="overline">SIGEDT-CUBA / USUARIOS</div><h2>Mi perfil</h2><div id="profileInfo"></div><button class="btn-primary" id="requestEvaluator" hidden>Solicitar autorización como evaluador</button><section id="adminUsers" hidden><h2>Administración de usuarios</h2><button class="btn-outline" id="refreshUsers">Actualizar listado</button><div id="userList"></div></section><p id="profileMessage" role="status"></p></div></div><main>
 <section id="dashboard" class="page active">
   <div class="welcome"><div><div class="overline">SISTEMA DE GESTIÓN Y EVALUACIÓN DEL DESARROLLO TURÍSTICO</div><h1>Evalúa. Comprende.<br><em>Transforma destinos.</em></h1><p>Una herramienta para convertir evidencia territorial en decisiones de gestión.</p><button class="btn-light" onclick="return window.__sigedtNavigate(&quot;evaluation&quot;)">＋ Iniciar evaluación</button></div><div class="welcome-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="art-card"><div class="art-top">TOURISM DEVELOPMENT <span>● LIVE</span></div><div class="art-score">8<span>/16</span></div><div class="art-caption">Variables del modelo</div><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-foot">8 DIMENSIONES · 3 FASES</div></div></div></div>
   <div class="stats"><div class="stat"><div class="stat-icon blue">◎</div><div><small>ESTRUCTURA DEL MODELO</small><strong>17 <span>indicadores ponderados</span></strong></div></div><div class="stat"><div class="stat-icon purple">◈</div><div><small>DIMENSIONES</small><strong>08 <span>ámbitos de análisis</span></strong></div></div><div class="stat"><div class="stat-icon orange">⇧</div><div><small>CLASIFICACIÓN</small><strong>03 <span>fases de desarrollo</span></strong></div></div><div class="stat"><div class="stat-icon green">▤</div><div><small>EVALUACIONES DISPONIBLES</small><strong id="countSaved">00 <span>registradas</span></strong></div></div></div>
@@ -295,22 +295,18 @@ function setCloudStatus(text, ok=true){
  if(statusEl){statusEl.innerHTML='<i></i> '+esc(text);statusEl.style.color=ok?'#168c78':'#b06b35';}
 }
 function authMessage(t){const e=document.getElementById("authMessage");if(e)e.textContent=t||"";}
-function openAuth(){document.getElementById("authModal").hidden=false;authMessage("");}
-function closeAuth(){document.getElementById("authModal").hidden=true;}
-document.getElementById("loginOpen").addEventListener("click",openAuth);
-document.getElementById("authClose").addEventListener("click",closeAuth);
-document.getElementById("authModal").addEventListener("click",e=>{if(e.target.id==="authModal")closeAuth();});
-document.getElementById("authSubmit").addEventListener("click",async()=>{
- if(!sb){authMessage("No se pudo cargar el servicio de conexión. Comprueba Internet.");return;}
- const email=document.getElementById("authEmail").value.trim();
- const password=document.getElementById("authPassword").value;
- if(!email||!password){authMessage("Introduce correo y contraseña.");return;}
- const b=document.getElementById("authSubmit");b.disabled=true;b.textContent="Verificando…";
- const {error}=await sb.auth.signInWithPassword({email,password});
- b.disabled=false;b.textContent="Entrar";
- if(error){authMessage("No se pudo iniciar sesión: "+error.message);return;}
- closeAuth();
-});
+const $account=id=>document.getElementById(id);
+const accountReturn="https://yoan961122-afk.github.io/SIGEDT-CUBA/";
+let authMode="login", accountProfile=null, passwordFlow=false;
+function setAuthMode(mode){authMode=mode;const signup=mode==="signup",reset=mode==="reset",change=mode==="change"; $account("authTitle").textContent=signup?"Crear una cuenta":reset?"Recuperar contraseña":change?"Establecer contraseña":"Iniciar sesión";$account("authIntro").textContent=signup?"Tu cuenta comenzará como lector.":reset?"Te enviaremos un enlace de recuperación.":change?"Elige una nueva contraseña.":"Acceso a SIGEDT-CUBA.";$account("signupFields").hidden=!signup;$account("authEmail").parentElement.hidden=change;$account("authPassword").parentElement.hidden=reset;$account("confirmWrap").hidden=!(signup||change);$account("authPassword").autocomplete=signup||change?"new-password":"current-password";$account("authSubmit").textContent=signup?"Registrarme":reset?"Enviar enlace":change?"Guardar contraseña":"Entrar";$account("signupOpen").hidden=mode!=="login";$account("resetOpen").hidden=mode!=="login";$account("backLogin").hidden=mode==="login"||change;$account("authPassword").value="";$account("authConfirm").value="";authMessage("");}
+function openAuth(mode="login"){setAuthMode(typeof mode==="string"?mode:"login");$account("authModal").hidden=false;}
+function closeAuth(){if(passwordFlow)return;$account("authModal").hidden=true;}
+$account("loginOpen").onclick=()=>openAuth();$account("authClose").onclick=closeAuth;$account("authModal").onclick=e=>{if(e.target.id==="authModal")closeAuth();};$account("signupOpen").onclick=()=>setAuthMode("signup");$account("resetOpen").onclick=()=>setAuthMode("reset");$account("backLogin").onclick=()=>setAuthMode("login");
+$account("authSubmit").onclick=async()=>{if(!sb)return authMessage("Sin conexión al servicio.");const mode=authMode,email=$account("authEmail").value.trim(),password=$account("authPassword").value,b=$account("authSubmit"),label=b.textContent;if(mode!=="change"&&(!$account("authEmail").checkValidity()||!email))return authMessage("Introduce un correo válido.");if(mode!=="reset"&&!password)return authMessage("Introduce la contraseña.");if(["signup","change"].includes(mode)&&(password.length<8||password!==$account("authConfirm").value))return authMessage("Usa al menos 8 caracteres y confirma la misma contraseña.");const metadata={nombre:$account("regNombre").value.trim(),pais:$account("regPais").value.trim(),institucion:$account("regInstitucion").value.trim(),profesion:$account("regProfesion").value.trim()};if(mode==="signup"&&Object.values(metadata).some(v=>!v))return authMessage("Completa los datos del perfil.");b.disabled=true;b.textContent="Procesando…";try{let result;if(mode==="signup")result=await sb.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:accountReturn}});else if(mode==="reset")result=await sb.auth.resetPasswordForEmail(email,{redirectTo:accountReturn});else if(mode==="change")result=await sb.auth.updateUser({password});else result=await sb.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==="signup"||mode==="reset"){setAuthMode("login");authMessage(mode==="signup"?"Revisa tu correo para confirmar la cuenta, si corresponde.":"Si existe una cuenta, recibirás instrucciones por correo.");}else{passwordFlow=false;closeAuth();}}catch(e){authMessage(e.message||"No se pudo completar la operación.");}finally{b.disabled=false;if(authMode===mode)b.textContent=label;}};
+function profileMessage(t){$account("profileMessage").textContent=t;}
+async function refreshAccount(){const uid=currentUser?.id;if(!uid)return;const {data,error}=await sb.from("perfiles").select("id,nombre,rol,pais,institucion,profesion,solicitud_evaluador").eq("id",uid).maybeSingle();if(currentUser?.id!==uid)return;accountProfile=error?null:data;$account("profileInfo").textContent=error?"No se pudo consultar el perfil: "+error.message:data?`${data.nombre||"Usuario"} · ${historyAdmin?"Administrador":data.rol} · ${data.institucion||""}${data.solicitud_evaluador?" · Solicitud pendiente":""}`:"Perfil no disponible";$account("requestEvaluator").hidden=!(data?.rol==="lector"&&!data.solicitud_evaluador);$account("adminUsers").hidden=!historyAdmin;}
+async function refreshUserList(){if(!historyAdmin)return;const uid=currentUser?.id;const {data,error}=await sb.from("perfiles").select("id,nombre,rol,pais,institucion,profesion,solicitud_evaluador").order("created_at",{ascending:false});if(currentUser?.id!==uid||!historyAdmin)return;const list=$account("userList");list.replaceChildren();if(error)return profileMessage(error.message);for(const p of data||[]){const card=document.createElement("div");card.className="account-user";const title=document.createElement("strong");title.textContent=(p.nombre||"Usuario")+" · "+p.rol;card.append(title);const detail=document.createElement("p");detail.textContent=[p.pais,p.institucion,p.profesion,p.solicitud_evaluador?"Solicitud pendiente":""].filter(Boolean).join(" · ");card.append(detail);if(p.rol==="lector"&&p.solicitud_evaluador){const btn=document.createElement("button");btn.className="btn-primary";btn.textContent="Aprobar evaluador";btn.onclick=async()=>{if(!historyAdmin||!confirm("¿Autorizar a este usuario como evaluador?"))return;btn.disabled=true;try{const {data,error}=await sb.rpc("sigedt_autorizar_evaluador",{p_usuario_id:p.id});profileMessage(error?error.message:data?"Evaluador autorizado.":"No hay solicitud pendiente.");await refreshUserList();}finally{btn.disabled=false;}};card.append(btn);}list.append(card);}}
+$account("profileOpen").onclick=async()=>{$account("profileModal").hidden=false;profileMessage("");await refreshAccount();if(historyAdmin)await refreshUserList();};$account("profileClose").onclick=()=>{$account("profileModal").hidden=true;};$account("refreshUsers").onclick=refreshUserList;$account("requestEvaluator").onclick=async()=>{const {data,error}=await sb.rpc("sigedt_solicitar_evaluador");profileMessage(error?error.message:data?"Solicitud enviada.":"No se pudo registrar una nueva solicitud.");await refreshAccount();};
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
  if(sb) await sb.auth.signOut();
 });
@@ -321,6 +317,7 @@ async function onAuthChanged(session){
  cloudEvaluations=[];incompleteEvaluations=[];renderHistory();
  if(currentUser){try{const {data,error}=await sb.rpc("es_administrador");if(version!==historyAuthVersion)return;historyAdmin=!error&&data===true;}catch(_){historyAdmin=false;}}
  if(version!==historyAuthVersion)return;
+ $account("profileOpen").hidden=!currentUser;accountProfile=null;$account("profileModal").hidden=true;$account("userList").replaceChildren();$account("adminUsers").hidden=true;
  document.getElementById("loginOpen").hidden=!!currentUser;
  document.getElementById("logoutBtn").hidden=!currentUser;
  const av=document.querySelector(".user-avatar");if(av)av.textContent=currentUser?(currentUser.email||"YH").slice(0,2).toUpperCase():"YH";
@@ -332,9 +329,12 @@ async function onAuthChanged(session){
 async function initCloud(){
  if(!sb){setCloudStatus("Sin conexión al servicio",false);return;}
  try{
+  const linkType=new URLSearchParams(location.hash.slice(1)).get("type");
+  sb.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(session&&(event==="PASSWORD_RECOVERY"||linkType==="invite"||linkType==="recovery")&&!passwordFlow&&authMode!=="change"){passwordFlow=true;openAuth("change");}onAuthChanged(session);},0);});
   const {data:{session}}=await sb.auth.getSession();
+  if(session&&(linkType==="invite"||linkType==="recovery")){passwordFlow=true;openAuth("change");}
   await onAuthChanged(session);
-  sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>onAuthChanged(session),0);});
+
  }catch(e){setCloudStatus("Error de conexión",false);console.error(e);}
 }
 function evaluationToCloud(r){
@@ -661,7 +661,7 @@ function renderPublications(){
    <div class="pub-summary">${esc(p.summary||"No se ha incorporado una síntesis.")}</div>
    ${p.keywords?`<div class="pub-keywords">Palabras clave: ${esc(p.keywords)}</div>`:""}
    <div class="pub-actions">${safeLink?`<a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">Consultar publicación ↗</a>`:""}
-   ${currentUser?`<button class="btn-outline" type="button" onclick="editPublication('${p.id}')">Editar</button>
+   ${historyAdmin?`<button class="btn-outline" type="button" onclick="editPublication('${p.id}')">Editar</button>
    <button class="btn-outline" type="button" onclick="deletePublication('${p.id}')">Eliminar</button>`:""}</div>
   </article>`;
  }).join("");
