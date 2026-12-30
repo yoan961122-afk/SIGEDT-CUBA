@@ -581,7 +581,7 @@ function requestReviewNotes(r){
 }
 const workflowBusy=new Set();
 window.workflowRun=async(id,op)=>{const r=[...cloudEvaluations,...incompleteEvaluations].find(x=>x._cloudId===id);if(!r||!currentUser||workflowBusy.has(id))return;const uid=currentUser.id;if(op==='edit'){openWorkflowEdit(r);return;}if(op==='audit'){await showWorkflowAudit(id);return;}if(op==='scientific'){await openScientific(id);return;}const args={p_evaluacion_id:id};if(op==='devolver_evaluacion'){const v=await requestReviewNotes(r);if(!v||currentUser?.id!==uid||workflowBusy.has(id))return;args.p_observaciones=v;}else if(!confirm('Confirmar operación: '+op.replaceAll('_',' ')+' · '+r.destination+'?'))return;workflowBusy.add(id);try{const {data,error}=await sb.rpc('sigedt_'+op,args);if(error)throw error;if(data!==true)throw Error('La operación no se aplicó.');if(currentUser?.id===uid){await loadCloudEvaluations();historyNotice('Operación realizada correctamente.');}}catch(e){alert(e.message);}finally{workflowBusy.delete(id);}};
-function openWorkflowEdit(r){const dlg=document.getElementById('workflowDialog');const uid=currentUser.id;dlg.querySelector('h2').textContent='Editar · '+r.destination+' · '+r.period;const body=dlg.querySelector('.workflowBody');body.innerHTML=`<p>Versión ${esc(r.version)} · El destino y período no se modifican.</p>${r.rows.map((row,i)=>`<fieldset><legend>${esc(row.indicator)}</legend><label>Valoración<select data-k="score"><option value="1" ${row.score===1?'selected':''}>1</option><option value="2" ${row.score===2?'selected':''}>2</option><option value="3" ${row.score===3?'selected':''}>3</option></select></label><small>${esc(row.criteria.join(' | '))}</small><label>Dato observado<input data-k="value" value="${esc(row.observed)}"></label><label>Fuente<input data-k="source" value="${esc(row.source)}"></label><label>Observaciones<input data-k="obs" value="${esc(r.items['ind'+i].observaciones||'')}"></label></fieldset>`).join('')}`;const btn=dlg.querySelector('.workflowSave');btn.hidden=false;btn.onclick=async()=>{if(currentUser?.id!==uid||workflowBusy.has(r._cloudId))return;btn.disabled=true;workflowBusy.add(r._cloudId);try{const payload=[...body.querySelectorAll('fieldset')].map((f,i)=>({codigo:r.items['ind'+i].codigo,valoracion:Number(f.querySelector('[data-k=score]').value),valor_observado:f.querySelector('[data-k=value]').value,fuente:f.querySelector('[data-k=source]').value,observaciones:f.querySelector('[data-k=obs]').value}));if(payload.some(x=>!x.codigo))throw Error('Falta código del catálogo.');const {data,error}=await sb.rpc('sigedt_editar_evaluacion',{p_evaluacion_id:r._cloudId,p_resultados:payload,p_version_esperada:r.version,p_observaciones:JSON.stringify({responsible:r.responsible,date:r.date})});if(error)throw error;if(!data?.exito)throw Error('No se confirmó la edición.');dlg.close();await loadCloudEvaluations();historyNotice('Evaluación actualizada · versión '+data.version);}catch(e){alert(e.message);}finally{btn.disabled=false;workflowBusy.delete(r._cloudId);}};dlg.showModal();}
+function openWorkflowEdit(r){const dlg=document.getElementById('workflowDialog');const uid=currentUser.id;dlg.querySelector('h2').textContent='Editar · '+r.destination+' · '+r.period;const body=dlg.querySelector('.workflowBody');body.innerHTML=`<p>Versión ${esc(r.version)} · El destino y período no se modifican.</p>${r.rows.map((row,i)=>`<fieldset><legend>${esc(row.indicator)}</legend><label>Valoración<select data-k="score"><option value="1" ${row.score===1?'selected':''}>1</option><option value="2" ${row.score===2?'selected':''}>2</option><option value="3" ${row.score===3?'selected':''}>3</option></select></label><small>${esc(row.criteria.join(' | '))}</small><label>Dato observado<input data-k="value" value="${esc(row.observed)}"></label><label>Fuente<input data-k="source" value="${esc(row.source)}"></label><label>Observaciones<input data-k="obs" value="${esc(r.items['ind'+i].observaciones||'')}"></label></fieldset>`).join('')}`;const evidenceBtn=document.createElement('button');evidenceBtn.type='button';evidenceBtn.textContent='Gestionar evidencias y fuentes';evidenceBtn.style.margin='0 0 12px';evidenceBtn.onclick=()=>window.sigedtOpenEvidence19(r);body.querySelector('p').after(evidenceBtn);const btn=dlg.querySelector('.workflowSave');btn.hidden=false;btn.onclick=async()=>{if(currentUser?.id!==uid||workflowBusy.has(r._cloudId))return;btn.disabled=true;workflowBusy.add(r._cloudId);try{const payload=[...body.querySelectorAll('fieldset')].map((f,i)=>({codigo:r.items['ind'+i].codigo,valoracion:Number(f.querySelector('[data-k=score]').value),valor_observado:f.querySelector('[data-k=value]').value,fuente:f.querySelector('[data-k=source]').value,observaciones:f.querySelector('[data-k=obs]').value}));if(payload.some(x=>!x.codigo))throw Error('Falta código del catálogo.');const {data,error}=await sb.rpc('sigedt_editar_evaluacion',{p_evaluacion_id:r._cloudId,p_resultados:payload,p_version_esperada:r.version,p_observaciones:JSON.stringify({responsible:r.responsible,date:r.date})});if(error)throw error;if(!data?.exito)throw Error('No se confirmó la edición.');dlg.close();await loadCloudEvaluations();historyNotice('Evaluación actualizada · versión '+data.version);}catch(e){alert(e.message);}finally{btn.disabled=false;workflowBusy.delete(r._cloudId);}};dlg.showModal();}
 async function showWorkflowAudit(id){
  if(!historyAdmin)return;const uid=currentUser.id;
  const [a,b,c]=await Promise.all([sb.from('auditoria_evaluaciones').select('*').eq('evaluacion_id',id).order('fecha',{ascending:false}),sb.from('auditoria_indicadores').select('*').eq('evaluacion_id',id).order('fecha',{ascending:false}).limit(500),sb.from('indicadores').select('id,codigo,indicador')]);
@@ -886,4 +886,134 @@ window.openScientific=async function(id,resume=null){
 };
 
 </script>
+<style>
+#sigEvidenceDialog{width:min(820px,94vw);max-height:90vh;box-sizing:border-box;border:1px solid #b9d7ed;border-radius:20px;padding:20px;background:#f3f9ff;color:#173d5e;box-shadow:0 20px 70px #173d5e33;overflow:auto}
+#sigEvidenceDialog::backdrop{background:#173d5e77;backdrop-filter:blur(2px)}
+#sigEvidenceDialog h2{margin:0 0 8px;font-size:21px}
+#sigEvidenceDialog h3{margin:18px 0 8px;font-size:16px}
+#sigEvidenceDialog p{margin:8px 0;font-size:13px;line-height:1.5}
+#sigEvidenceDialog label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px;font-weight:600}
+#sigEvidenceDialog input,#sigEvidenceDialog select,#sigEvidenceDialog textarea{font:inherit;font-weight:400;width:100%;min-width:0;padding:9px;box-sizing:border-box;border:1px solid #b9d7ed;border-radius:9px;background:#fff;color:#173d5e}
+#sigEvidenceDialog textarea{resize:vertical;min-height:66px}
+#sigEvidenceDialog button{padding:10px 14px;border:1px solid #b9d7ed;border-radius:10px;background:white;color:#173d5e;cursor:pointer;font-weight:600}
+#sigEvidenceDialog button.primary{background:#176b9d;color:white;border-color:#176b9d}
+#sigEvidenceDialog button:disabled{opacity:.55;cursor:not-allowed}
+#sigEvidenceDialog fieldset{min-width:0;border:1px solid #c8deee;border-radius:12px;margin:12px 0;padding:12px}
+#sigEvidenceDialog .evGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sigEvidenceDialog .evFull{grid-column:1/-1}
+#sigEvidenceDialog .evActions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:12px 0}
+#sigEvidenceDialog .evRecord{background:white;border:1px solid #d2e4f1;border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+#sigEvidenceDialog .evRecord strong{display:block}
+#sigEvidenceDialog .evStatus{padding:9px 12px;border-radius:9px;background:#e2edf6;overflow-wrap:anywhere}
+#sigEvidenceDialog .evError{background:#fce5e4;color:#8a2926}
+#sigEvidenceDialog summary{cursor:pointer;font-weight:600}
+@media(max-width:580px){#sigEvidenceDialog{padding:13px}#sigEvidenceDialog .evGrid{grid-template-columns:1fr}}
+</style>
+<dialog id="sigEvidenceDialog" aria-labelledby="sigEvTitle">
+<h2 id="sigEvTitle">Evidencias científicas</h2>
+<p id="sigEvContext"></p>
+<p>Las evidencias se vinculan a la versión guardada de la evaluación, no a modificaciones de indicadores aún sin guardar.</p>
+<div class="evActions"><button type="button" id="sigEvRefresh">Actualizar consulta</button><button type="button" id="sigEvClose">Volver a edición</button></div>
+<p id="sigEvStatus" class="evStatus" role="status" aria-live="polite"></p>
+<h3 id="sigEvCount">Evidencias registradas</h3><div id="sigEvList"></div>
+<details id="sigEvNewSource"><summary>Registrar una fuente científica</summary>
+<form id="sigEvSourceForm"><fieldset class="evGrid"><legend>Datos de la fuente</legend>
+<label class="evFull">Título <input name="titulo" required></label>
+<label>Tipo de fuente<select name="tipo_fuente" required>
+<option value="estadistica_oficial">Estadística oficial</option><option value="documento_institucional">Documento institucional</option><option value="publicacion_cientifica">Publicación científica</option><option value="investigacion_academica">Investigación académica</option><option value="trabajo_de_campo">Trabajo de campo</option><option value="registro_administrativo">Registro administrativo</option><option value="evidencia_fotografica">Evidencia fotográfica</option><option value="fuente_digital">Fuente digital</option><option value="juicio_expertos">Juicio de expertos</option><option value="otra">Otra</option></select></label>
+<label>Naturaleza<select name="naturaleza_fuente"><option value="no_determinada">No determinada</option><option value="primaria">Primaria</option><option value="secundaria">Secundaria</option><option value="mixta">Mixta</option></select></label>
+<label>Autores<input name="autores"></label><label>Institución<input name="institucion"></label>
+<label>Año de publicación<input name="anio_publicacion" type="number" min="1000" max="9999" step="1"></label><label>DOI<input name="doi"></label>
+<label class="evFull">URL<input name="url" type="url" placeholder="https://"></label>
+<label class="evFull">Referencia bibliográfica<textarea name="referencia_bibliografica"></textarea></label>
+</fieldset><div class="evActions"><button type="submit" class="primary" disabled>Guardar fuente</button></div></form></details>
+<form id="sigEvForm"><fieldset class="evGrid"><legend>Registrar evidencia documental</legend>
+<label class="evFull">Indicador<select name="codigo_indicador" required></select></label>
+<label class="evFull">Fuente científica activa<select name="fuente_id" required></select></label>
+<label class="evFull">Documento asociado (opcional)<select name="documento_id"><option value="">Sin documento asociado</option></select></label>
+<label>Tipo de respaldo<select name="tipo_respaldo" required><option value="directo">Directo</option><option value="indirecto">Indirecto</option><option value="complementario">Complementario</option></select></label>
+<label>Periodo de referencia<input name="periodo_referencia"></label>
+<label>Página<input name="pagina_referencia"></label><label>Tabla<input name="tabla_referencia"></label>
+<label>Sección<input name="seccion_referencia"></label><label>Fecha de extracción<input name="fecha_extraccion" type="date"></label>
+<label>Dato extraído<input name="dato_extraido"></label><label>Unidad de medida<input name="unidad_medida"></label>
+<label class="evFull">Fragmento relevante<textarea name="fragmento_relevante"></textarea></label>
+<label class="evFull">Justificación científica (obligatoria)<textarea name="justificacion" required></textarea></label>
+<label class="evFull">Limitaciones<textarea name="limitaciones"></textarea></label>
+<label class="evFull">Observaciones<textarea name="observaciones"></textarea></label>
+</fieldset><div class="evActions"><button type="submit" class="primary" disabled>Registrar evidencia</button></div></form>
+</dialog>
+<script>
+/* Revisión 19: módulo documental aislado. Solo RPC existentes. */
+(function(){
+ const dialog=document.getElementById('sigEvidenceDialog');
+ const parent=document.getElementById('workflowDialog');
+ const q=id=>document.getElementById(id);
+ const form=q('sigEvForm'), sf=q('sigEvSourceForm'), f=form.elements, s=sf.elements;
+ const save=form.querySelector('button[type=submit]'), sourceSave=sf.querySelector('button[type=submit]');
+ let context=null, serial=0, documentSerial=0, busy=false, writing=false, ready=false, sourcesReady=false, docsReady=false;
+ const valid=c=>!!c&&context===c&&dialog.open&&parent.open&&currentUser?.id===c.uid&&historyAuthVersion===c.auth;
+ const msg=(m,error=false)=>{q('sigEvStatus').textContent=m;q('sigEvStatus').classList.toggle('evError',error);};
+ const err=e=>e?.message||String(e);
+ const val=(el)=>el.value.trim()||null;
+ const option=(v,t)=>new Option(t,v);
+ function buttons(){save.disabled=busy||!ready||!docsReady||!f.fuente_id.value||!f.codigo_indicador.value;sourceSave.disabled=busy||!sourcesReady;q('sigEvRefresh').disabled=busy;q('sigEvClose').disabled=writing;}
+ async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;if(!data?.exito)throw Error(data?.mensaje||'La función no confirmó la operación.');return data;}
+ async function pages(name,args,key,c){let result=[],offset=0;while(true){const d=await rpc(name,{...args,p_limite:200,p_desplazamiento:offset});if(!valid(c))return [];if(!Array.isArray(d[key]))throw Error('Formato de respuesta no válido.');result.push(...d[key]);offset+=d[key].length;if(offset>=Number(d.total)||d[key].length===0)return result;if(offset>20000)throw Error('Demasiados registros.');}}
+ function showEvidence(rows){
+  const list=q('sigEvList');list.replaceChildren();q('sigEvCount').textContent='Evidencias registradas ('+rows.length+')';
+  if(!rows.length){const p=document.createElement('p');p.textContent='No hay evidencias en esta versión.';list.append(p);return;}
+  for(const e of rows){const card=document.createElement('div');card.className='evRecord';const title=document.createElement('strong');title.textContent=[e.codigo_indicador,e.nombre_indicador].filter(Boolean).join(' · ');card.append(title);
+   for(const [label,value] of [['Fuente',e.titulo_fuente],['Documento',e.titulo_documento],['Estado',e.estado],['Respaldo',e.tipo_respaldo],['Dato', [e.dato_extraido,e.unidad_medida].filter(Boolean).join(' ')],['Página',e.pagina_referencia],['Justificación',e.justificacion],['Limitaciones',e.limitaciones]]){if(value!=null&&value!==''){const p=document.createElement('p');p.textContent=label+': '+value;card.append(p);}}
+   list.append(card);
+  }
+ }
+ async function loadDocs(c){
+  const ticket=++documentSerial,id=f.fuente_id.value;docsReady=false;f.documento_id.replaceChildren(option('','Sin documento asociado'));f.documento_id.disabled=true;buttons();if(!id){docsReady=true;buttons();return;}
+  try{const docs=await pages('sigedt_consultar_documentos_evidencias',{p_fuente_id:id,p_estado:'activo'},'documentos',c);if(!valid(c)||ticket!==documentSerial)return;for(const d of docs)if(d.id)f.documento_id.add(option(d.id,d.titulo||d.id));f.documento_id.disabled=false;docsReady=true;buttons();}
+  catch(e){if(valid(c)&&ticket===documentSerial){msg('No se pudieron consultar los documentos: '+err(e)+'. Pulsa Actualizar consulta.',true);buttons();}}
+ }
+ async function refresh(c,preferred=null,notice=''){
+  if(!valid(c))return;const ticket=++serial;busy=true;ready=false;sourcesReady=false;docsReady=false;buttons();msg('Consultando evidencias y fuentes autorizadas…');
+  try{const [ev,src]=await Promise.all([rpc('sigedt_consultar_evidencias',{p_evaluacion_id:c.id,p_version_evaluacion:c.version,p_codigo_indicador:null,p_estado:null}),pages('sigedt_consultar_fuentes_cientificas',{p_estado:'activa'},'fuentes',c)]);
+   if(!valid(c)||ticket!==serial)return;if(!Array.isArray(ev.evidencias))throw Error('Respuesta de evidencias no válida.');
+   showEvidence(ev.evidencias);const old=preferred||f.fuente_id.value;f.fuente_id.replaceChildren(option('','Selecciona una fuente'));for(const x of src)if(x.id)f.fuente_id.add(option(x.id,x.titulo+(x.tipo_fuente?' · '+x.tipo_fuente:'')));
+   if(src.some(x=>x.id===old))f.fuente_id.value=old;
+   ready=true;sourcesReady=true;msg((notice?notice+' · ':'')+src.length+' fuentes activas disponibles.'+(src.length?'':' Registra una fuente para continuar.'));await loadDocs(c);
+  }catch(e){if(valid(c)&&ticket===serial)msg('No fue posible consultar el módulo: '+err(e)+'. Puedes volver a la edición sin perder cambios.',true);}
+  finally{if(valid(c)&&ticket===serial){busy=false;buttons();}}
+ }
+ window.sigedtOpenEvidence19=function(r){
+  if(!currentUser||!parent.open||dialog.open||!r?._cloudId||!Number.isInteger(Number(r.version)))return;
+  context={uid:currentUser.id,auth:historyAuthVersion,id:r._cloudId,version:Number(r.version)};busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;
+  form.reset();sf.reset();q('sigEvNewSource').open=false;q('sigEvContext').textContent=r.destination+' · '+r.period+' · Versión '+r.version; q('sigEvList').replaceChildren();q('sigEvCount').textContent='Evidencias registradas';
+  f.codigo_indicador.replaceChildren(option('','Selecciona un indicador'));for(const [i,row] of r.rows.entries()){const code=r.items?.['ind'+i]?.codigo;if(code)f.codigo_indicador.add(option(code,code+' · '+row.indicator));}
+  f.fuente_id.replaceChildren(option('','Selecciona una fuente'));f.documento_id.replaceChildren(option('','Sin documento asociado'));f.documento_id.disabled=true;
+  dialog.showModal();refresh(context);
+ };
+ f.fuente_id.addEventListener('change',()=>{if(valid(context)&&!busy){msg('Consultando documentos de la fuente…');loadDocs(context).then(()=>{if(valid(context)&&docsReady)msg('Fuente seleccionada.');});}});
+ q('sigEvRefresh').onclick=()=>refresh(context);
+ q('sigEvClose').onclick=()=>{if(!writing)dialog.close();};
+ dialog.addEventListener('cancel',e=>{if(writing)e.preventDefault();});
+ dialog.addEventListener('close',()=>{context=null;serial++;documentSerial++;busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;form.reset();sf.reset();q('sigEvList').replaceChildren();q('sigEvContext').textContent='';q('sigEvStatus').textContent='';f.fuente_id.replaceChildren();f.codigo_indicador.replaceChildren();f.documento_id.replaceChildren();});
+ parent.addEventListener('close',()=>{if(!parent.open&&dialog.open)dialog.close();});
+ sf.addEventListener('submit',async e=>{
+  e.preventDefault();const c=context;if(!valid(c)||busy||!sourcesReady||!sf.reportValidity())return;
+  if(!val(s.titulo)){msg('Introduce el título de la fuente.',true);return;}
+  busy=true;writing=true;buttons();msg('Registrando fuente…');
+  try{const d=await rpc('sigedt_registrar_fuente_cientifica',{p_titulo:val(s.titulo),p_tipo_fuente:val(s.tipo_fuente),p_autores:val(s.autores),p_institucion:val(s.institucion),p_naturaleza_fuente:val(s.naturaleza_fuente),p_anio_publicacion:val(s.anio_publicacion)?Number(s.anio_publicacion.value):null,p_fecha_publicacion:null,p_fecha_consulta:null,p_pais:null,p_cobertura_territorial:null,p_cobertura_temporal:null,p_referencia_bibliografica:val(s.referencia_bibliografica),p_doi:val(s.doi),p_url:val(s.url),p_descripcion:null,p_observaciones:null});if(!valid(c))return;sf.reset();q('sigEvNewSource').open=false;await refresh(c,d.fuente_id||d.fuente?.id||null,'Fuente registrada correctamente');}
+  catch(e){if(valid(c))msg('No se confirmó el registro de la fuente: '+err(e)+'. Actualiza la consulta antes de reintentar.',true);}
+  finally{if(valid(c)){busy=false;writing=false;buttons();}}
+ });
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const c=context;if(!valid(c)||busy||!ready||!docsReady||!form.reportValidity())return;
+  if(!val(f.justificacion)){msg('Introduce la justificación científica.',true);return;}
+  if(!confirm('¿Registrar la evidencia en la versión guardada '+c.version+'?'))return;
+  busy=true;writing=true;buttons();msg('Registrando evidencia…');
+  try{const args={p_evaluacion_id:c.id,p_version_evaluacion:c.version};for(const k of ['codigo_indicador','fuente_id','tipo_respaldo','justificacion','documento_id','pagina_referencia','tabla_referencia','seccion_referencia','fragmento_relevante','dato_extraido','unidad_medida','periodo_referencia','fecha_extraccion','limitaciones','observaciones'])args['p_'+k]=val(f[k]);const d=await rpc('sigedt_registrar_evidencia_indicador',args);if(!valid(c))return;const prev=f.fuente_id.value;form.reset();await refresh(c,prev,'Evidencia registrada correctamente');}
+  catch(e){if(valid(c))msg('No se confirmó el registro: '+err(e)+'. Actualiza la consulta antes de reintentar.',true);}
+  finally{if(valid(c)){busy=false;writing=false;buttons();}}
+ });
+})();
+</script>
+
 </body></html>
