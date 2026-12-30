@@ -193,7 +193,7 @@ body{background-attachment:scroll;overflow-wrap:anywhere}.main{margin-left:0;min
 <div class="main">
 <header class="topbar"><div class="crumb">SIGEDT-CUBA <span>/</span> <b id="crumb">Panel general</b></div><div class="top-actions"><span class="online" id="connectionStatus"><i></i> Conectando…</span>
 <button id="loginOpen" class="install" type="button">Iniciar sesión</button>
-<button id="profileOpen" class="install" type="button" hidden>Mi perfil</button><button id="logoutBtn" class="install" type="button" hidden>Cerrar sesión</button>
+<button id="profileOpen" class="install" type="button" hidden>Mi perfil</button><button id="sigReviewOpen" class="install" type="button" hidden>Revisión científica</button><button id="logoutBtn" class="install" type="button" hidden>Cerrar sesión</button>
 <button id="installBtn" class="install" hidden>＋ Instalar app</button><div class="user-avatar">YH</div></div></header>
 
 <div id="authModal" class="auth-overlay" hidden>
@@ -361,7 +361,7 @@ async function onAuthChanged(session,event){
  const wd=document.getElementById("workflowDialog");if(wd?.open)wd.close();if(wd)wd.querySelector(".workflowBody").replaceChildren();
  const previousUser=currentUser?.id||null;
  if(!restorePending || !incoming || event==="PASSWORD_RECOVERY"){clearScientificResume();}
- currentUser=session?.user||null;
+ currentUser=session?.user||null;window.sigedtReview20Sync?.();
  if(previousUser!==(currentUser?.id||null)){if(!restorePending){try{sessionStorage.removeItem(routeKey);}catch(_){}}latest=null;document.getElementById("report").replaceChildren();if(!restorePending&&document.getElementById("results").classList.contains("active"))go("history");}
  document.getElementById("importData").hidden=!currentUser;
  document.getElementById("exportData").hidden=!currentUser;
@@ -964,6 +964,7 @@ window.openScientific=async function(id,resume=null){
   if(!rows.length){const p=document.createElement('p');p.textContent='No hay evidencias en esta versión.';list.append(p);return;}
   for(const e of rows){const card=document.createElement('div');card.className='evRecord';const title=document.createElement('strong');title.textContent=[e.codigo_indicador,e.nombre_indicador].filter(Boolean).join(' · ');card.append(title);
    for(const [label,value] of [['Fuente',e.titulo_fuente],['Documento',e.titulo_documento],['Estado',e.estado],['Respaldo',e.tipo_respaldo],['Dato', [e.dato_extraido,e.unidad_medida].filter(Boolean).join(' ')],['Página',e.pagina_referencia],['Justificación',e.justificacion],['Limitaciones',e.limitaciones]]){if(value!=null&&value!==''){const p=document.createElement('p');p.textContent=label+': '+value;card.append(p);}}
+   if(historyAdmin&&e.id&&['pendiente','requiere_correccion'].includes(e.estado)){const assign=document.createElement('button');assign.type='button';assign.textContent='Asignar revisor';assign.onclick=()=>window.sigedtReview20Assign?.(e);card.append(assign);}
    list.append(card);
   }
  }
@@ -1013,6 +1014,113 @@ window.openScientific=async function(id,resume=null){
   catch(e){if(valid(c))msg('No se confirmó el registro: '+err(e)+'. Actualiza la consulta antes de reintentar.',true);}
   finally{if(valid(c)){busy=false;writing=false;buttons();}}
  });
+})();
+</script>
+
+<style>
+#sigReviewDialog{width:min(850px,94vw);max-height:88vh;box-sizing:border-box;overflow:auto;padding:20px;border:1px solid #b9d7ed;border-radius:20px;background:#f3f9ff;color:#173d5e}
+#sigReviewDialog::backdrop{background:#173d5e77;backdrop-filter:blur(3px)}
+#sigReviewDialog h2{margin:0 0 8px;font-size:22px}
+#sigReviewDialog h3{font-size:17px;margin:15px 0 7px}
+#sigReviewDialog p{font-size:13px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
+#sigReviewDialog button{padding:9px 13px;border:1px solid #b9d7ed;border-radius:9px;background:white;color:#173d5e;font-weight:600;cursor:pointer}
+#sigReviewDialog button.primary{background:#176b9d;color:white}
+#sigReviewDialog button:disabled{opacity:.55;cursor:not-allowed}
+#sigReviewDialog .revActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:10px 0}
+#sigReviewDialog .revCard{background:white;border:1px solid #cfe1ee;border-radius:12px;padding:12px;margin:8px 0}
+#sigReviewDialog .revStatus{background:#e2edf6;padding:9px;border-radius:9px}
+#sigReviewDialog .revError{background:#fce5e4;color:#8a2926}
+#sigReviewDialog label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13px;min-width:0}
+#sigReviewDialog input,#sigReviewDialog select,#sigReviewDialog textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #b9d7ed;border-radius:9px;padding:9px;background:white;color:#173d5e;font:inherit;font-weight:400}
+#sigReviewDialog textarea{resize:vertical;min-height:70px}
+#sigReviewDialog .revGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sigReviewDialog .revWide{grid-column:1/-1}
+@media(max-width:580px){#sigReviewDialog{padding:13px}#sigReviewDialog .revGrid{grid-template-columns:1fr}}
+</style>
+<dialog id="sigReviewDialog" aria-labelledby="sigRevTitle">
+<h2 id="sigRevTitle">Revisión científica</h2>
+<div class="revActions"><button type="button" id="sigRevBack" hidden>Volver a asignaciones</button><button type="button" id="sigRevClose">Cerrar</button></div>
+<p id="sigRevStatus" class="revStatus" aria-live="polite"></p><div id="sigRevBody"></div>
+</dialog>
+<script>
+(function(){
+ const dialog=document.getElementById('sigReviewDialog'),body=document.getElementById('sigRevBody'),status=document.getElementById('sigRevStatus'),back=document.getElementById('sigRevBack'),close=document.getElementById('sigRevClose'),entry=document.getElementById('sigReviewOpen');
+ let role=null,session=null,token=0,writing=false;
+ const err=e=>e?.message||String(e), valid=c=>c===session&&dialog.open&&currentUser?.id===c.uid&&historyAuthVersion===c.auth;
+ const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
+ const msg=(t,bad=false)=>{status.textContent=t;status.classList.toggle('revError',bad);};
+ const labelState=v=>({pendiente:'Pendiente',en_revision:'En revisión',finalizada:'Finalizada',cancelada:'Cancelada',verificada:'Verificada',requiere_correccion:'Requiere corrección',rechazada:'Rechazada',archivada:'Archivada'}[v]||v||'—');
+ const action=(t,fn,primary=false)=>{const b=el('button',t,primary?'primary':'');b.type='button';b.onclick=fn;return b;};
+ const line=(p,k,v)=>{if(v===null||v===undefined||v==='')return;const n=el('p');n.append(el('strong',k+': '),document.createTextNode(String(v)));p.append(n);};
+ const box=(title,fields)=>{const b=el('section','','revCard');b.append(el('h3',title));fields.forEach(([k,v])=>line(b,k,v));return b;};
+ const field=(form,caption,name,type='text',options=null,required=false,wide=false)=>{const l=el('label',caption,wide?'revWide':'');const x=el(options?'select':type==='textarea'?'textarea':'input');x.name=name;if(!options&&type!=='textarea')x.type=type;x.required=required;if(options){x.add(new Option('Seleccionar…',''));for(const [v,t] of options)x.add(new Option(t,v));}l.append(x);form.append(l);return x;};
+ async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;if(!data?.exito)throw Error(data?.mensaje||'Operación no confirmada');return data;}
+ function mode(title,showBack=false){document.getElementById('sigRevTitle').textContent=title;body.replaceChildren();back.hidden=!showBack;back.disabled=writing;close.disabled=writing;}
+ function setWriting(yes){writing=yes;close.disabled=yes;back.disabled=yes;for(const btn of body.querySelectorAll('button'))btn.disabled=yes;}
+ function end(){if(dialog.open)dialog.close();session=null;token++;writing=false;body.replaceChildren();status.textContent='';}
+ window.sigedtReview20Sync=async function(){
+  const uid=currentUser?.id,auth=historyAuthVersion;role=null;entry.hidden=true;end();if(!uid||!sb)return;
+  try{const {data,error}=await sb.from('perfiles').select('id,rol').eq('id',uid).maybeSingle();if(error||currentUser?.id!==uid||historyAuthVersion!==auth)return;role=data?.rol||null;entry.hidden=!['administrador','revisor_cientifico'].includes(role);}
+  catch(_){}
+ };
+ function open(){if(!currentUser||dialog.open)return null;session={uid:currentUser.id,auth:historyAuthVersion,role:role||(historyAdmin?'administrador':null)};dialog.showModal();return session;}
+ close.onclick=()=>{if(!writing)end();};dialog.addEventListener('cancel',e=>{if(writing)e.preventDefault();else end();});dialog.addEventListener('close',()=>{if(!dialog.open){session=null;token++;writing=false;body.replaceChildren();status.textContent='';}});
+ back.onclick=()=>{if(!writing&&session)list(session);};
+ entry.onclick=()=>{const c=open();if(c)list(c);};
+ async function list(c,notice=''){
+  if(!valid(c))return;const t=++token;mode('Revisión científica · asignaciones');msg('Consultando asignaciones autorizadas…');
+  try{const d=await rpc('sigedt_consultar_asignaciones_revisor',{p_estado:null});if(!valid(c)||t!==token)return;if(!Array.isArray(d.asignaciones))throw Error('Respuesta de asignaciones no válida');if(!['administrador','revisor_cientifico'].includes(d.rol))throw Error('Rol no autorizado');c.role=d.rol;
+   msg((notice?notice+' · ':'')+d.asignaciones.length+' asignaciones disponibles.');const controls=el('div','','revActions');controls.append(action('Actualizar',()=>list(c)));body.append(controls);
+   if(!d.asignaciones.length)body.append(el('p','No hay asignaciones registradas.'));
+   for(const a of d.asignaciones){const card=box('Asignación · '+labelState(a.estado),[['Estado de evidencia',labelState(a.estado_evidencia)],['Tipo de respaldo',a.tipo_respaldo],['Justificación',a.justificacion],['Fecha límite',a.fecha_limite],['Observaciones de asignación',a.observaciones]]);const row=el('div','','revActions');row.append(action('Consultar expediente',()=>detail(c,a)));card.append(row);body.append(card);}
+  }catch(e){if(valid(c)&&t===token){msg('No se pudieron consultar las asignaciones: '+err(e),true);body.append(action('Reintentar',()=>list(c)));}}
+ }
+ window.sigedtReview20Assign=async function(e){
+  if(!historyAdmin||!e?.id||!['pendiente','requiere_correccion'].includes(e.estado))return;
+  const c=open();if(!c)return;c.role='administrador';const t=++token;mode('Asignar revisor científico');msg('Consultando revisores autorizados…');
+  try{const {data,error}=await sb.from('perfiles').select('id,nombre,rol').eq('rol','revisor_cientifico').order('nombre');if(error)throw error;if(!valid(c)||t!==token)return;
+   const reviewers=(data||[]).filter(x=>x.rol==='revisor_cientifico'&&x.id!==e.creado_por);
+   body.append(box('Evidencia seleccionada',[['Indicador',e.codigo_indicador+' · '+e.nombre_indicador],['Fuente',e.titulo_fuente],['Justificación',e.justificacion]]));
+   if(!reviewers.length){msg('No hay revisores científicos elegibles.',true);return;}
+   msg('Selecciona al revisor responsable de esta evidencia.');
+   const form=el('form','','revGrid');const reviewer=field(form,'Revisor científico','revisor','text',reviewers.map(x=>[x.id,x.nombre||x.id]),true,true);
+   const deadline=field(form,'Fecha límite (opcional)','fecha','date'),note=field(form,'Observaciones de asignación','obs','textarea',null,false,true);
+   const buttons=el('div','','revActions revWide'),submit=el('button','Asignar revisor','primary');submit.type='submit';buttons.append(submit);form.append(buttons);body.append(form);
+   form.onsubmit=async ev=>{ev.preventDefault();if(!valid(c)||writing||!form.reportValidity())return;setWriting(true);msg('Registrando asignación…');
+    try{const d=await rpc('sigedt_asignar_revisor_cientifico',{p_evidencia_id:e.id,p_revisor_id:reviewer.value,p_fecha_limite:deadline.value||null,p_observaciones:note.value.trim()||null});if(!valid(c))return;setWriting(false);form.remove();msg(d.mensaje||'Revisor asignado correctamente');body.append(action('Abrir bandeja de asignaciones',()=>list(c)));}
+    catch(ex){if(valid(c)){setWriting(false);msg('No se confirmó la asignación: '+err(ex),true);}}};
+  }catch(e){if(valid(c)&&t===token)msg('No se pudieron consultar los revisores: '+err(e),true);}
+ };
+ async function detail(c,a,notice=''){
+  if(!valid(c))return;const t=++token;mode('Expediente de revisión científica',true);msg('Consultando evidencia, fuente y dictámenes…');
+  try{const d=await rpc('sigedt_detalle_documental_asignado',{p_asignacion_id:a.asignacion_id});if(!valid(c)||t!==token)return;const x=d.detalle;if(!x?.evidencia||!x.fuente||!x.evaluacion||!x.indicador)throw Error('Expediente incompleto');
+   const v=x.evaluacion,i=x.indicador,e=x.evidencia,f=x.fuente,doc=x.documento;
+   body.append(box('Evaluación e indicador',[['Destino',v.destino],['Territorio',v.territorio],['Periodo',v.periodo],['Versión',v.version],['Indicador',i.codigo+' · '+i.indicador],['Dimensión',i.dimension],['Asignación',labelState(x.estado_asignacion)],['Evidencia',labelState(e.estado)]]),
+    box('Evidencia documental',[['Respaldo',e.tipo_respaldo],['Justificación',e.justificacion],['Dato',e.dato_extraido],['Unidad',e.unidad_medida],['Periodo de referencia',e.periodo_referencia],['Página',e.pagina_referencia],['Tabla',e.tabla_referencia],['Sección',e.seccion_referencia],['Fragmento',e.fragmento_relevante],['Fecha de extracción',e.fecha_extraccion],['Limitaciones',e.limitaciones],['Observaciones',e.observaciones]]),
+    box('Fuente científica',[['Título',f.titulo],['Tipo',f.tipo_fuente],['Naturaleza',f.naturaleza_fuente],['Autores',f.autores],['Institución',f.institucion],['Año',f.anio_publicacion],['Referencia',f.referencia_bibliografica],['DOI',f.doi],['URL',f.url],['Estado',f.estado]]),
+    box('Documento asociado',doc?[['Título',doc.titulo],['Modalidad',doc.modalidad],['URL externa',doc.url_externa],['Estado',doc.estado]]:[['Documento','Sin documento asociado']]));
+   try{const h=await rpc('sigedt_consultar_historial_revisiones',{p_evidencia_id:e.id,p_dictamen:null});if(!valid(c)||t!==token)return;const hist=el('section','','revCard');hist.append(el('h3','Dictámenes previos'));if(!h.revisiones?.length)hist.append(el('p','Sin dictámenes previos.'));for(const r of h.revisiones||[])hist.append(box(labelState(r.dictamen),[['Revisor',r.revisor],['Fecha',r.fecha_revision],['Pertinencia',r.pertinencia],['Fiabilidad',r.fiabilidad],['Correspondencia temporal',r.correspondencia_temporal],['Correspondencia territorial',r.correspondencia_territorial],['Suficiencia',r.suficiencia],['Fundamentación',r.fundamentacion],['Recomendaciones',r.recomendaciones],['Observaciones',r.observaciones]]));body.append(hist);}catch(ex){if(!valid(c)||t!==token)return;body.append(el('p','Historial no disponible: '+err(ex)));}
+   msg(notice||'Expediente disponible.');
+   if(c.role!=='revisor_cientifico'||a.revisor_id!==c.uid)return;
+   if(x.estado_asignacion==='pendiente'){body.append(action('Iniciar revisión',async()=>{if(!valid(c)||writing)return;setWriting(true);msg('Iniciando revisión…');try{const res=await rpc('sigedt_iniciar_revision_cientifica',{p_asignacion_id:a.asignacion_id});if(!valid(c))return;setWriting(false);await detail(c,a,res.mensaje);}catch(ex){if(valid(c)){setWriting(false);msg('No se confirmó el inicio: '+err(ex),true);}}},true));}
+   else if(x.estado_asignacion==='en_revision')dictamen(c,a);
+  }catch(ex){if(valid(c)&&t===token){msg('No se pudo consultar el expediente: '+err(ex)+'. No se habilitará el dictamen sin el expediente.',true);body.append(action('Reintentar',()=>detail(c,a)));}}
+ }
+ function dictamen(c,a){
+  const card=el('section','','revCard');card.append(el('h3','Dictamen científico'),el('p','Contrasta los datos con la fuente y el documento disponibles antes de emitir un dictamen. Si no hay respaldo suficiente, solicita correcciones.'));
+  const form=el('form','','revGrid'),choices=[['adecuado','Adecuado'],['parcialmente_adecuado','Parcialmente adecuado'],['inadecuado','Inadecuado'],['no_evaluado','No evaluado']];
+  const criteria=[['Pertinencia','pertinencia'],['Fiabilidad','fiabilidad'],['Correspondencia temporal','correspondencia_temporal'],['Correspondencia territorial','correspondencia_territorial'],['Suficiencia','suficiencia']];for(const [l,k] of criteria)field(form,l,k,'text',choices,true);
+  field(form,'Dictamen','dictamen','text',[['verificada','Verificada'],['requiere_correccion','Requiere corrección'],['rechazada','Rechazada']],true);
+  field(form,'Fundamentación científica','fundamentacion','textarea',null,true,true);field(form,'Recomendaciones','recomendaciones','textarea',null,false,true);field(form,'Observaciones','observaciones','textarea',null,false,true);
+  const actions=el('div','','revActions revWide'),submit=el('button','Emitir dictamen','primary');submit.type='submit';actions.append(submit);form.append(actions);card.append(form);body.append(card);
+  form.onsubmit=async ev=>{ev.preventDefault();if(!valid(c)||writing||!form.reportValidity())return;const args={p_asignacion_id:a.asignacion_id};for(const k of [...criteria.map(x=>x[1]),'dictamen','fundamentacion','recomendaciones','observaciones'])args['p_'+k]=form.elements[k].value.trim()||null;
+   if(!args.p_fundamentacion){msg('La fundamentación científica es obligatoria.',true);return;}
+   if(!confirm('¿Confirmas emitir este dictamen? La revisión quedará finalizada.'))return;setWriting(true);msg('Registrando dictamen…');
+   try{const d=await rpc('sigedt_emitir_dictamen_cientifico',args);if(!valid(c))return;setWriting(false);await list(c,d.mensaje||'Dictamen registrado');}
+   catch(ex){if(valid(c)){setWriting(false);msg('No se confirmó el dictamen: '+err(ex)+'. Consulta la asignación antes de reintentar.',true);}}
+  };
+ }
+ window.sigedtReview20Sync();
 })();
 </script>
 
