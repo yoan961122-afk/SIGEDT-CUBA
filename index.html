@@ -940,18 +940,20 @@ dialog .sigModalOnlyX{margin-left:auto}
 <label class="evFull">URL<input name="url" type="url" placeholder="https://"></label>
 <label class="evFull">Referencia bibliográfica<textarea name="referencia_bibliografica"></textarea></label>
 </fieldset><div class="evActions"><button type="submit" class="primary" disabled>Guardar fuente</button></div></form></details>
-<details id="sigEvNewDocument"><summary>Registrar documento mediante un enlace</summary>
+<details id="sigEvNewDocument"><summary>Registrar documento (enlace o PDF privado)</summary>
 <form id="sigEvDocumentForm"><fieldset class="evGrid"><legend>Documento asociado a una fuente</legend>
 <label class="evFull">Fuente científica activa<select name="fuente_id" required></select></label>
 <label class="evFull">Título del documento <input name="titulo" required></label>
-<label class="evFull">Enlace público o autorizado (HTTP/HTTPS)<input name="url_externa" type="url" required placeholder="https://"></label>
+<label class="evFull">Modalidad de almacenamiento<select name="modalidad"><option value="enlace_externo">Enlace externo</option><option value="archivo">Archivo PDF privado</option></select></label>
+<label class="evFull" id="sigEvDocUrlWrap">Enlace público o autorizado (HTTP/HTTPS)<input name="url_externa" type="url" required placeholder="https://"></label>
+<label class="evFull" id="sigEvDocPdfWrap" hidden>Archivo PDF (máximo 10 MB)<input name="archivo_pdf" type="file" accept="application/pdf,.pdf" disabled></label>
 <label>Fecha del documento<input name="fecha_documento" type="date"></label>
 <label>Idioma<input name="idioma"></label>
 <label>Licencia<input name="licencia"></label>
 <label>Restricciones de uso<input name="restricciones_uso"></label>
 <label class="evFull">Descripción<textarea name="descripcion"></textarea></label>
 <label class="evFull">Observaciones<textarea name="observaciones"></textarea></label>
-</fieldset><p>Se registra la referencia al documento; no se sube un archivo a Supabase.</p><div class="evActions"><button type="submit" class="primary" disabled>Guardar documento</button></div></form></details>
+</fieldset><p id="sigEvDocModeNote">Se registra la referencia al documento; no se sube un archivo a Supabase.</p><div class="evActions"><button type="submit" class="primary" disabled>Guardar documento</button></div></form></details>
 <form id="sigEvForm"><fieldset class="evGrid"><legend id="sigEvLegend">Registrar evidencia documental</legend>
 <label class="evFull">Indicador<select name="codigo_indicador" required></select></label>
 <label class="evFull">Fuente científica activa<select name="fuente_id" required></select></label>
@@ -979,7 +981,36 @@ window.sigedtRpcBound22=async function(name,args){
   ]);
  }finally{clearTimeout(timer);}
 };
-/* Módulo documental aislado. Solo RPC existentes. */
+/* Revisión 27: herramientas de Storage privado. Nunca se usa una URL pública ni upsert. */
+window.sigedtPdf27=(function(){
+ const bucket='evidencias-documentales', limit=10485760;
+ const pathPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]pdf$/;
+ async function timed(p,ms){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>{const e=Error('Tiempo de espera agotado; verifica el resultado antes de repetir.');e.sigTimeout=true;reject(e);},ms);})]);}finally{clearTimeout(timer);}}
+ async function inspect(file){
+  if(!file||!file.name||!/\.pdf$/i.test(file.name)||file.name.length>255||file.size<5||file.size>limit||(file.type&&file.type!=='application/pdf'))throw Error('Selecciona un PDF de máximo 10 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error('El archivo no contiene una cabecera PDF válida.');
+  if(!globalThis.crypto?.subtle||!globalThis.crypto?.randomUUID)throw Error('La carga de PDF requiere HTTPS y un navegador compatible.');
+  const hash=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  return {hash,size:file.size,name:file.name};
+ }
+ async function upload(path,file){
+  if(!pathPattern.test(path)||path.split('/')[0]!==currentUser?.id)throw Error('Ruta de carga no autorizada.');
+  const {error}=await timed(sb.storage.from(bucket).upload(path,file,{contentType:'application/pdf',upsert:false}),90000);
+  if(error)throw error;
+ }
+ async function download(path,name,still){
+  if(!pathPattern.test(path)||!still())throw Error('Archivo no disponible o sesión cambiada.');
+  const {data,error}=await timed(sb.storage.from(bucket).download(path),60000);
+  if(error)throw error;if(!data||!still())throw Error('Archivo no disponible o sesión cambiada.');
+  const filename=String(name||'documento.pdf').replace(/[\/\\\x00-\x1f\x7f]/g,'_').slice(0,255);
+  const url=URL.createObjectURL(data);
+  try{const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),30000);}
+ }
+ return {inspect,upload,download,pathPattern};
+})();
+/* Módulo documental aislado. Solo RPC existentes y Storage privado. */
 (function(){
  const dialog=document.getElementById('sigEvidenceDialog');
  const parent=document.getElementById('workflowDialog');
@@ -987,7 +1018,54 @@ window.sigedtRpcBound22=async function(name,args){
  const form=q('sigEvForm'), sf=q('sigEvSourceForm'), f=form.elements, s=sf.elements;
  const save=form.querySelector('button[type=submit]'), sourceSave=sf.querySelector('button[type=submit]');
  const df=q('sigEvDocumentForm'),dform=df.elements,docSave=df.querySelector('button[type=submit]');
- let availableDocs=[], availableSources=[], evidenceActions=[], editing=null;
+ let availableDocs=[], availableSources=[], evidenceActions=[], editing=null, pendingPdf=null;
+ const docMode=()=>dform.modalidad?.value==='archivo';
+ function updateDocMode(){
+  const pdf=docMode(),file=dform.archivo_pdf;
+  q('sigEvDocUrlWrap').hidden=pdf;q('sigEvDocPdfWrap').hidden=!pdf;
+  dform.url_externa.disabled=pdf;dform.url_externa.required=!pdf;
+  if(file){file.disabled=!pdf;file.required=pdf;}
+  q('sigEvDocModeNote').textContent=pdf?'El PDF se almacena en privado. Selecciona solo archivos que tengas derecho a compartir.':'Se registra la referencia al documento; no se sube un archivo a Supabase.';
+ }
+ function resetDoc(){df.reset();updateDocMode();}
+ const pendingKey=uid=>'sigedt_pdf_pendiente_27_'+uid;
+ function getPending(uid){try{const p=JSON.parse(sessionStorage.getItem(pendingKey(uid))||'null');if(p?.uid===uid)return p;}catch(_){}return pendingPdf?.uid===uid?pendingPdf:null;}
+ function putPending(uid,p){pendingPdf=p;try{if(p)sessionStorage.setItem(pendingKey(uid),JSON.stringify(p));else sessionStorage.removeItem(pendingKey(uid));}catch(_){}}
+ async function registerPdf(c,file,fields){
+  const helper=window.sigedtPdf27;
+  const info=await helper.inspect(file);if(!valid(c))throw Error('Sesión cambiada.');
+  let p=getPending(c.uid);
+  if(p&&(!helper.pathPattern.test(p.path)||p.path.split('/')[0]!==c.uid))p=null;
+  if(p&&(p.hash!==info.hash||p.size!==info.size||p.source!==fields.p_fuente_id)){
+   if(!confirm('Hay una carga previa sin confirmar. Si eliges otro PDF, puede quedar un archivo pendiente de registro. ¿Continuar?'))throw Error('Carga nueva cancelada. Selecciona el PDF anterior para recuperarla.');
+   p=null;
+  }
+  if(!p){p={uid:c.uid,path:c.uid+'/'+globalThis.crypto.randomUUID()+'.pdf',hash:info.hash,size:info.size,source:fields.p_fuente_id};putPending(c.uid,p);}
+  let uploadError=null;
+  // En caso de resultado incierto, reutilizar exactamente la misma ruta; nunca sobrescribir.
+  msg('Subiendo PDF privado…');
+  try{await helper.upload(p.path,file);}catch(ex){uploadError=ex;}
+  if(!valid(c))throw Error('Sesión cambiada; consulta los documentos antes de repetir.');
+  msg('Verificando y registrando el PDF…');
+  try{
+   const result=await rpc('sigedt_registrar_archivo_evidencia',{...fields,p_ruta:p.path,p_nombre_archivo:info.name,p_tamano_bytes:info.size,p_hash_sha256:info.hash});
+   if(getPending(c.uid)?.path===p.path)putPending(c.uid,null);return result;
+  }catch(ex){throw Error((uploadError?'Carga: '+err(uploadError)+'. ':'')+'Registro: '+err(ex)+'. Vuelve a seleccionar el mismo PDF para reintentar sin duplicarlo.');}
+ }
+ function pdfDownloadButton(doc,lookup=null){
+  const b=document.createElement('button');b.type='button';b.textContent='Descargar PDF privado';
+  b.onclick=async()=>{
+   const c=context;if(!valid(c)||busy)return;b.disabled=true;
+   try{
+    msg('Consultando archivo autorizado…');const d=lookup?await lookup(c):doc;
+    if(!valid(c))return;if(!d||d.modalidad_almacenamiento!=='archivo'||!d.ruta_almacenamiento)throw Error('PDF no disponible');
+    await window.sigedtPdf27.download(d.ruta_almacenamiento,d.nombre_archivo,()=>valid(c));
+    if(valid(c))msg('Descarga del PDF iniciada.');
+   }catch(ex){if(valid(c))msg('No se pudo descargar el PDF: '+err(ex),true);}
+   finally{if(valid(c))b.disabled=false;}
+  };return b;
+ }
+
  const changeFields=['fuente_id','documento_id','tipo_respaldo','pagina_referencia','tabla_referencia','seccion_referencia','fragmento_relevante','dato_extraido','unidad_medida','periodo_referencia','fecha_extraccion','justificacion','limitaciones','observaciones'];
  const norm=v=>String(v??'').trim()||null;
  const authorized=e=>!!e?.id&&!!e.fecha_actualizacion&&(historyAdmin||e.creado_por===currentUser?.id);
@@ -1019,7 +1097,7 @@ window.sigedtRpcBound22=async function(name,args){
  function documentPreview(){
   const box=q('sigEvDocPreview');box.replaceChildren();const selected=availableDocs.find(d=>d.id===f.documento_id.value);if(!selected)return;
   const p=document.createElement('p');p.textContent=selected.titulo+(selected.restricciones_uso?' · Restricciones: '+selected.restricciones_uso:'');box.append(p);
-  const a=documentLink(selected.url_externa);if(a)box.append(a);
+  const a=documentLink(selected.url_externa);if(a)box.append(a);if(selected.modalidad_almacenamiento==='archivo'&&selected.ruta_almacenamiento)box.append(pdfDownloadButton(selected));
  }
  function showEvidence(rows){
   const list=q('sigEvList');list.replaceChildren();evidenceActions=[];q('sigEvCount').textContent='Evidencias registradas ('+rows.length+')';
@@ -1027,6 +1105,9 @@ window.sigedtRpcBound22=async function(name,args){
   for(const e of rows){const card=document.createElement('div');card.className='evRecord';const title=document.createElement('strong');title.textContent=[e.codigo_indicador,e.nombre_indicador].filter(Boolean).join(' · ');card.append(title);
    for(const [label,value] of [['Fuente',e.titulo_fuente],['Documento',e.titulo_documento],['Estado',e.estado],['Respaldo',e.tipo_respaldo],['Dato', [e.dato_extraido,e.unidad_medida].filter(Boolean).join(' ')],['Página',e.pagina_referencia],['Justificación',e.justificacion],['Limitaciones',e.limitaciones]]){if(value!=null&&value!==''){const p=document.createElement('p');p.textContent=label+': '+value;card.append(p);}}
    const docLink=documentLink(e.url_documento);if(docLink){const linkRow=document.createElement('p');linkRow.append(docLink);card.append(linkRow);}
+   else if(e.documento_id&&e.fuente_id&&!e.url_documento){
+    card.append(pdfDownloadButton(null,async c=>{const docs=await pages('sigedt_consultar_documentos_evidencias',{p_fuente_id:e.fuente_id,p_estado:null,p_modalidad:'archivo'},'documentos',c);return docs.find(x=>x.id===e.documento_id);}));
+   }
    if(authorized(e)){
     const actions=document.createElement('div');actions.className='evActions';
     if(e.estado!=='archivada'){
@@ -1083,21 +1164,21 @@ window.sigedtRpcBound22=async function(name,args){
  window.sigedtOpenEvidence19=function(r){
   if(!currentUser||!parent.open||dialog.open||!r?._cloudId||!Number.isInteger(Number(r.version)))return;
   context={uid:currentUser.id,auth:historyAuthVersion,id:r._cloudId,version:Number(r.version)};busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;
-  endEdit(true);sf.reset();df.reset();availableDocs=[];availableSources=[];dform.fuente_id.replaceChildren(option('','Selecciona una fuente'));q('sigEvDocPreview').replaceChildren();q('sigEvNewDocument').open=false;q('sigEvNewSource').open=false;q('sigEvContext').textContent=r.destination+' · '+r.period+' · Versión '+r.version; q('sigEvList').replaceChildren();q('sigEvCount').textContent='Evidencias registradas';
+  endEdit(true);sf.reset();resetDoc();availableDocs=[];availableSources=[];dform.fuente_id.replaceChildren(option('','Selecciona una fuente'));q('sigEvDocPreview').replaceChildren();q('sigEvNewDocument').open=false;q('sigEvNewSource').open=false;q('sigEvContext').textContent=r.destination+' · '+r.period+' · Versión '+r.version; q('sigEvList').replaceChildren();q('sigEvCount').textContent='Evidencias registradas';
   f.codigo_indicador.replaceChildren(option('','Selecciona un indicador'));for(const [i,row] of r.rows.entries()){const code=r.items?.['ind'+i]?.codigo;if(code)f.codigo_indicador.add(option(code,code+' · '+row.indicator));}
   f.fuente_id.replaceChildren(option('','Selecciona una fuente'));f.documento_id.replaceChildren(option('','Sin documento asociado'));f.documento_id.disabled=true;
   dialog.showModal();refresh(context);
  };
  f.fuente_id.addEventListener('change',()=>{if(valid(context)&&!busy){dform.fuente_id.value=f.fuente_id.value;msg('Consultando documentos de la fuente…');const c=context;loadDocs(c).then(()=>{if(valid(c)&&docsReady)msg('Fuente seleccionada.');});}});
  f.documento_id.addEventListener('change',documentPreview);
- dform.fuente_id.addEventListener('change',buttons);
+ dform.fuente_id.addEventListener('change',buttons);dform.modalidad?.addEventListener('change',()=>{updateDocMode();buttons();});
  q('sigEvRefresh').onclick=()=>{if(editing){if(!confirm('¿Descartar las modificaciones sin guardar y actualizar?'))return;endEdit(true);}refresh(context);};
  f.codigo_indicador.addEventListener('change',buttons);
  q('sigEvCancelEdit').onclick=()=>{if(!busy&&editing){if(!confirm('¿Descartar las modificaciones sin guardar?'))return;endEdit(true);loadDocs(context);msg('Modificación cancelada.');buttons();}};
  const exitEvidence=()=>{if(writing&&!confirm('Hay una operación en curso. Si cierras, comprueba el listado antes de repetirla. ¿Cerrar de todos modos?'))return;if(!writing&&editing&&!confirm('¿Cerrar y descartar las modificaciones sin guardar?'))return;dialog.close();};
  q('sigEvClose').onclick=exitEvidence;q('sigEvX').onclick=exitEvidence;
  dialog.addEventListener('cancel',e=>{e.preventDefault();exitEvidence();});
- dialog.addEventListener('close',()=>{context=null;serial++;documentSerial++;busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;endEdit(true);sf.reset();df.reset();availableDocs=[];availableSources=[];evidenceActions=[];dform.fuente_id.replaceChildren();q('sigEvDocPreview').replaceChildren();q('sigEvList').replaceChildren();q('sigEvContext').textContent='';q('sigEvStatus').textContent='';f.fuente_id.replaceChildren();f.codigo_indicador.replaceChildren();f.documento_id.replaceChildren();});
+ dialog.addEventListener('close',()=>{context=null;serial++;documentSerial++;busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;endEdit(true);sf.reset();resetDoc();availableDocs=[];availableSources=[];evidenceActions=[];dform.fuente_id.replaceChildren();q('sigEvDocPreview').replaceChildren();q('sigEvList').replaceChildren();q('sigEvContext').textContent='';q('sigEvStatus').textContent='';f.fuente_id.replaceChildren();f.codigo_indicador.replaceChildren();f.documento_id.replaceChildren();});
  parent.addEventListener('close',()=>{if(!parent.open&&dialog.open)dialog.close();});
  sf.addEventListener('submit',async e=>{
   e.preventDefault();const c=context;if(!valid(c)||busy||editing||!sourcesReady||!sf.reportValidity())return;
@@ -1110,15 +1191,19 @@ window.sigedtRpcBound22=async function(name,args){
  df.addEventListener('submit',async e=>{
   e.preventDefault();const c=context;
   if(!valid(c)||busy||editing||!sourcesReady||!df.reportValidity())return;
-  if(!val(dform.titulo)||!documentLink(val(dform.url_externa))){msg('Introduce el título y un enlace HTTP o HTTPS válido.',true);return;}
-  const sourceId=dform.fuente_id.value; if(!sourceId)return;
+  const isPdf=docMode(),file=isPdf?dform.archivo_pdf?.files?.[0]:null;
+  if(!val(dform.titulo)||(!isPdf&&!documentLink(val(dform.url_externa)))||(isPdf&&!file)){msg(isPdf?'Introduce el título y selecciona un PDF.':'Introduce el título y un enlace HTTP o HTTPS válido.',true);return;}
+  const sourceId=dform.fuente_id.value;if(!sourceId)return;
+  if(isPdf&&!confirm('¿Confirmas que tienes autorización para guardar y compartir este PDF con los revisores autorizados?'))return;
   busy=true;writing=true;buttons();msg('Registrando documento…');
-  try{const args={p_fuente_id:sourceId};for(const k of ['titulo','url_externa','descripcion','fecha_documento','idioma','licencia','restricciones_uso','observaciones'])args['p_'+k]=val(dform[k]);const result=await rpc('sigedt_registrar_documento_evidencia',args);
-   if(!valid(c))return;df.reset();q('sigEvNewDocument').open=false;await refresh(c,sourceId,'Documento registrado correctamente');
+  try{
+   const args={p_fuente_id:sourceId};for(const k of ['titulo','descripcion','fecha_documento','idioma','licencia','restricciones_uso','observaciones'])args['p_'+k]=val(dform[k]);
+   let result;if(isPdf)result=await registerPdf(c,file,args);else result=await rpc('sigedt_registrar_documento_evidencia',{...args,p_url_externa:val(dform.url_externa)});
+   if(!valid(c))return;resetDoc();q('sigEvNewDocument').open=false;await refresh(c,sourceId,isPdf?'PDF privado registrado correctamente':'Documento registrado correctamente');
    if(!valid(c))return;
    const id=result.documento_id||result.documento?.id;
    if(docsReady&&availableDocs.some(d=>d.id===id)){f.documento_id.value=id;documentPreview();}
-  }catch(ex){if(valid(c)){if(ex.sigTimeout){ready=false;sourcesReady=false;docsReady=false;}msg('No se confirmó el registro del documento: '+err(ex)+'. Actualiza la consulta antes de reintentar.',true);}}
+  }catch(ex){if(valid(c)){if(isPdf||ex.sigTimeout){ready=false;sourcesReady=false;docsReady=false;}msg('No se confirmó el registro del documento: '+err(ex)+'. Actualiza la consulta antes de reintentar.',true);}}
   finally{if(valid(c)){busy=false;writing=false;buttons();}}
  });
  form.addEventListener('submit',async e=>{
@@ -1227,6 +1312,14 @@ window.sigedtRpcBound22=async function(name,args){
     box('Evidencia documental',[['Respaldo',e.tipo_respaldo],['Justificación',e.justificacion],['Dato',e.dato_extraido],['Unidad',e.unidad_medida],['Periodo de referencia',e.periodo_referencia],['Página',e.pagina_referencia],['Tabla',e.tabla_referencia],['Sección',e.seccion_referencia],['Fragmento',e.fragmento_relevante],['Fecha de extracción',e.fecha_extraccion],['Limitaciones',e.limitaciones],['Observaciones',e.observaciones]]),
     box('Fuente científica',[['Título',f.titulo],['Tipo',f.tipo_fuente],['Naturaleza',f.naturaleza_fuente],['Autores',f.autores],['Institución',f.institucion],['Año',f.anio_publicacion],['Referencia',f.referencia_bibliografica],['DOI',f.doi],['URL',f.url],['Estado',f.estado]]),
     box('Documento asociado',doc?[['Título',doc.titulo],['Modalidad',doc.modalidad],['URL externa',doc.url_externa],['Estado',doc.estado]]:[['Documento','Sin documento asociado']]));
+   if(doc&&(doc.modalidad==='archivo'||doc.modalidad_almacenamiento==='archivo')){
+    const pdf=action('Descargar PDF privado',async()=>{
+     if(!valid(c)||t!==token||writing)return;pdf.disabled=true;msg('Consultando archivo asignado…');
+     try{const r=await rpc('sigedt_consultar_archivo_asignado',{p_asignacion_id:a.asignacion_id});if(!valid(c)||t!==token)return;if(!r.archivo?.ruta)throw Error('Archivo no disponible');await window.sigedtPdf27.download(r.archivo.ruta,r.archivo.nombre,()=>valid(c)&&t===token);if(valid(c)&&t===token)msg('Descarga del PDF iniciada.');}
+     catch(ex){if(valid(c)&&t===token)msg('No se pudo descargar el PDF: '+err(ex),true);}
+     finally{if(valid(c)&&t===token)pdf.disabled=false;}
+    });body.append(pdf);
+   }
    try{const h=await rpc('sigedt_consultar_historial_revisiones',{p_evidencia_id:e.id,p_dictamen:null});if(!valid(c)||t!==token)return;const hist=el('section','','revCard');hist.append(el('h3','Dictámenes previos'));if(!h.revisiones?.length)hist.append(el('p','Sin dictámenes previos.'));for(const r of h.revisiones||[])hist.append(box(labelState(r.dictamen),[['Revisor',r.revisor],['Fecha',r.fecha_revision],['Pertinencia',r.pertinencia],['Fiabilidad',r.fiabilidad],['Correspondencia temporal',r.correspondencia_temporal],['Correspondencia territorial',r.correspondencia_territorial],['Suficiencia',r.suficiencia],['Fundamentación',r.fundamentacion],['Recomendaciones',r.recomendaciones],['Observaciones',r.observaciones]]));body.append(hist);}catch(ex){if(!valid(c)||t!==token)return;body.append(el('p','Historial no disponible: '+err(ex)));}
    msg(notice||'Expediente disponible.');
    if(c.role!=='revisor_cientifico'||a.revisor_id!==c.uid)return;
@@ -1370,4 +1463,5 @@ dialog .sigStickyModal{background:#f2f9fdee;border-color:#cfe3ed}
 }
 </style>
 <style id="sigedt26-evidence">#sigEvCancelEdit[hidden]{display:none!important}#sigEvForm{scroll-margin-top:115px}</style>
+<style id="sigedt27-documentos">#sigEvDocUrlWrap[hidden],#sigEvDocPdfWrap[hidden]{display:none!important}#sigEvDocPdfWrap input{cursor:pointer}</style>
 </body></html>
