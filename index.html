@@ -927,10 +927,22 @@ window.openScientific=async function(id,resume=null){
 <label class="evFull">URL<input name="url" type="url" placeholder="https://"></label>
 <label class="evFull">Referencia bibliográfica<textarea name="referencia_bibliografica"></textarea></label>
 </fieldset><div class="evActions"><button type="submit" class="primary" disabled>Guardar fuente</button></div></form></details>
+<details id="sigEvNewDocument"><summary>Registrar documento mediante un enlace</summary>
+<form id="sigEvDocumentForm"><fieldset class="evGrid"><legend>Documento asociado a una fuente</legend>
+<label class="evFull">Fuente científica activa<select name="fuente_id" required></select></label>
+<label class="evFull">Título del documento <input name="titulo" required></label>
+<label class="evFull">Enlace público o autorizado (HTTP/HTTPS)<input name="url_externa" type="url" required placeholder="https://"></label>
+<label>Fecha del documento<input name="fecha_documento" type="date"></label>
+<label>Idioma<input name="idioma"></label>
+<label>Licencia<input name="licencia"></label>
+<label>Restricciones de uso<input name="restricciones_uso"></label>
+<label class="evFull">Descripción<textarea name="descripcion"></textarea></label>
+<label class="evFull">Observaciones<textarea name="observaciones"></textarea></label>
+</fieldset><p>Se registra la referencia al documento; no se sube un archivo a Supabase.</p><div class="evActions"><button type="submit" class="primary" disabled>Guardar documento</button></div></form></details>
 <form id="sigEvForm"><fieldset class="evGrid"><legend>Registrar evidencia documental</legend>
 <label class="evFull">Indicador<select name="codigo_indicador" required></select></label>
 <label class="evFull">Fuente científica activa<select name="fuente_id" required></select></label>
-<label class="evFull">Documento asociado (opcional)<select name="documento_id"><option value="">Sin documento asociado</option></select></label>
+<label class="evFull">Documento asociado (opcional)<select name="documento_id"><option value="">Sin documento asociado</option></select></label><div id="sigEvDocPreview" class="evFull"></div>
 <label>Tipo de respaldo<select name="tipo_respaldo" required><option value="directo">Directo</option><option value="indirecto">Indirecto</option><option value="complementario">Complementario</option></select></label>
 <label>Periodo de referencia<input name="periodo_referencia"></label>
 <label>Página<input name="pagina_referencia"></label><label>Tabla<input name="tabla_referencia"></label>
@@ -950,27 +962,41 @@ window.openScientific=async function(id,resume=null){
  const q=id=>document.getElementById(id);
  const form=q('sigEvForm'), sf=q('sigEvSourceForm'), f=form.elements, s=sf.elements;
  const save=form.querySelector('button[type=submit]'), sourceSave=sf.querySelector('button[type=submit]');
+ const df=q('sigEvDocumentForm'),dform=df.elements,docSave=df.querySelector('button[type=submit]');
+ let availableDocs=[];
  let context=null, serial=0, documentSerial=0, busy=false, writing=false, ready=false, sourcesReady=false, docsReady=false;
  const valid=c=>!!c&&context===c&&dialog.open&&parent.open&&currentUser?.id===c.uid&&historyAuthVersion===c.auth;
  const msg=(m,error=false)=>{q('sigEvStatus').textContent=m;q('sigEvStatus').classList.toggle('evError',error);};
  const err=e=>e?.message||String(e);
  const val=(el)=>el.value.trim()||null;
  const option=(v,t)=>new Option(t,v);
- function buttons(){save.disabled=busy||!ready||!docsReady||!f.fuente_id.value||!f.codigo_indicador.value;sourceSave.disabled=busy||!sourcesReady;q('sigEvRefresh').disabled=busy;q('sigEvClose').disabled=writing;}
+ function buttons(){save.disabled=busy||!ready||!docsReady||!f.fuente_id.value||!f.codigo_indicador.value;sourceSave.disabled=busy||!sourcesReady;docSave.disabled=busy||!sourcesReady||!dform.fuente_id.value;q('sigEvRefresh').disabled=busy;q('sigEvClose').disabled=writing;}
  async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;if(!data?.exito)throw Error(data?.mensaje||'La función no confirmó la operación.');return data;}
  async function pages(name,args,key,c){let result=[],offset=0;while(true){const d=await rpc(name,{...args,p_limite:200,p_desplazamiento:offset});if(!valid(c))return [];if(!Array.isArray(d[key]))throw Error('Formato de respuesta no válido.');result.push(...d[key]);offset+=d[key].length;if(offset>=Number(d.total)||d[key].length===0)return result;if(offset>20000)throw Error('Demasiados registros.');}}
+ function documentLink(url,text='Abrir documento'){
+  if(!url)return null;
+  try{const u=new URL(url);if(!['https:','http:'].includes(u.protocol))return null;
+   const a=document.createElement('a');a.href=u.href;a.textContent=text;a.target='_blank';a.rel='noopener noreferrer';return a;
+  }catch(_){return null;}
+ }
+ function documentPreview(){
+  const box=q('sigEvDocPreview');box.replaceChildren();const selected=availableDocs.find(d=>d.id===f.documento_id.value);if(!selected)return;
+  const p=document.createElement('p');p.textContent=selected.titulo+(selected.restricciones_uso?' · Restricciones: '+selected.restricciones_uso:'');box.append(p);
+  const a=documentLink(selected.url_externa);if(a)box.append(a);
+ }
  function showEvidence(rows){
   const list=q('sigEvList');list.replaceChildren();q('sigEvCount').textContent='Evidencias registradas ('+rows.length+')';
   if(!rows.length){const p=document.createElement('p');p.textContent='No hay evidencias en esta versión.';list.append(p);return;}
   for(const e of rows){const card=document.createElement('div');card.className='evRecord';const title=document.createElement('strong');title.textContent=[e.codigo_indicador,e.nombre_indicador].filter(Boolean).join(' · ');card.append(title);
    for(const [label,value] of [['Fuente',e.titulo_fuente],['Documento',e.titulo_documento],['Estado',e.estado],['Respaldo',e.tipo_respaldo],['Dato', [e.dato_extraido,e.unidad_medida].filter(Boolean).join(' ')],['Página',e.pagina_referencia],['Justificación',e.justificacion],['Limitaciones',e.limitaciones]]){if(value!=null&&value!==''){const p=document.createElement('p');p.textContent=label+': '+value;card.append(p);}}
+   const docLink=documentLink(e.url_documento);if(docLink){const linkRow=document.createElement('p');linkRow.append(docLink);card.append(linkRow);}
    if(historyAdmin&&e.id&&['pendiente','requiere_correccion'].includes(e.estado)){const assign=document.createElement('button');assign.type='button';assign.textContent='Asignar revisor';assign.onclick=()=>window.sigedtReview20Assign?.(e);card.append(assign);}
    list.append(card);
   }
  }
  async function loadDocs(c){
-  const ticket=++documentSerial,id=f.fuente_id.value;docsReady=false;f.documento_id.replaceChildren(option('','Sin documento asociado'));f.documento_id.disabled=true;buttons();if(!id){docsReady=true;buttons();return;}
-  try{const docs=await pages('sigedt_consultar_documentos_evidencias',{p_fuente_id:id,p_estado:'activo'},'documentos',c);if(!valid(c)||ticket!==documentSerial)return;for(const d of docs)if(d.id)f.documento_id.add(option(d.id,d.titulo||d.id));f.documento_id.disabled=false;docsReady=true;buttons();}
+  const ticket=++documentSerial,id=f.fuente_id.value;docsReady=false;availableDocs=[];q('sigEvDocPreview').replaceChildren();f.documento_id.replaceChildren(option('','Sin documento asociado'));f.documento_id.disabled=true;buttons();if(!id){docsReady=true;buttons();return;}
+  try{const docs=await pages('sigedt_consultar_documentos_evidencias',{p_fuente_id:id,p_estado:'activo'},'documentos',c);if(!valid(c)||ticket!==documentSerial)return;availableDocs=docs;for(const d of docs)if(d.id)f.documento_id.add(option(d.id,d.titulo||d.id));f.documento_id.disabled=false;docsReady=true;buttons();}
   catch(e){if(valid(c)&&ticket===documentSerial){msg('No se pudieron consultar los documentos: '+err(e)+'. Pulsa Actualizar consulta.',true);buttons();}}
  }
  async function refresh(c,preferred=null,notice=''){
@@ -979,6 +1005,7 @@ window.openScientific=async function(id,resume=null){
    if(!valid(c)||ticket!==serial)return;if(!Array.isArray(ev.evidencias))throw Error('Respuesta de evidencias no válida.');
    showEvidence(ev.evidencias);const old=preferred||f.fuente_id.value;f.fuente_id.replaceChildren(option('','Selecciona una fuente'));for(const x of src)if(x.id)f.fuente_id.add(option(x.id,x.titulo+(x.tipo_fuente?' · '+x.tipo_fuente:'')));
    if(src.some(x=>x.id===old))f.fuente_id.value=old;
+   const docSource=preferred||dform.fuente_id.value||f.fuente_id.value;dform.fuente_id.replaceChildren(option('','Selecciona una fuente'));for(const x of src)if(x.id)dform.fuente_id.add(option(x.id,x.titulo));if(src.some(x=>x.id===docSource))dform.fuente_id.value=docSource;
    ready=true;sourcesReady=true;msg((notice?notice+' · ':'')+src.length+' fuentes activas disponibles.'+(src.length?'':' Registra una fuente para continuar.'));await loadDocs(c);
   }catch(e){if(valid(c)&&ticket===serial)msg('No fue posible consultar el módulo: '+err(e)+'. Puedes volver a la edición sin perder cambios.',true);}
   finally{if(valid(c)&&ticket===serial){busy=false;buttons();}}
@@ -986,16 +1013,18 @@ window.openScientific=async function(id,resume=null){
  window.sigedtOpenEvidence19=function(r){
   if(!currentUser||!parent.open||dialog.open||!r?._cloudId||!Number.isInteger(Number(r.version)))return;
   context={uid:currentUser.id,auth:historyAuthVersion,id:r._cloudId,version:Number(r.version)};busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;
-  form.reset();sf.reset();q('sigEvNewSource').open=false;q('sigEvContext').textContent=r.destination+' · '+r.period+' · Versión '+r.version; q('sigEvList').replaceChildren();q('sigEvCount').textContent='Evidencias registradas';
+  form.reset();sf.reset();df.reset();availableDocs=[];dform.fuente_id.replaceChildren(option('','Selecciona una fuente'));q('sigEvDocPreview').replaceChildren();q('sigEvNewDocument').open=false;q('sigEvNewSource').open=false;q('sigEvContext').textContent=r.destination+' · '+r.period+' · Versión '+r.version; q('sigEvList').replaceChildren();q('sigEvCount').textContent='Evidencias registradas';
   f.codigo_indicador.replaceChildren(option('','Selecciona un indicador'));for(const [i,row] of r.rows.entries()){const code=r.items?.['ind'+i]?.codigo;if(code)f.codigo_indicador.add(option(code,code+' · '+row.indicator));}
   f.fuente_id.replaceChildren(option('','Selecciona una fuente'));f.documento_id.replaceChildren(option('','Sin documento asociado'));f.documento_id.disabled=true;
   dialog.showModal();refresh(context);
  };
- f.fuente_id.addEventListener('change',()=>{if(valid(context)&&!busy){msg('Consultando documentos de la fuente…');loadDocs(context).then(()=>{if(valid(context)&&docsReady)msg('Fuente seleccionada.');});}});
+ f.fuente_id.addEventListener('change',()=>{if(valid(context)&&!busy){dform.fuente_id.value=f.fuente_id.value;msg('Consultando documentos de la fuente…');loadDocs(context).then(()=>{if(valid(context)&&docsReady)msg('Fuente seleccionada.');});}});
+ f.documento_id.addEventListener('change',documentPreview);
+ dform.fuente_id.addEventListener('change',buttons);
  q('sigEvRefresh').onclick=()=>refresh(context);
  q('sigEvClose').onclick=()=>{if(!writing)dialog.close();};
  dialog.addEventListener('cancel',e=>{if(writing)e.preventDefault();});
- dialog.addEventListener('close',()=>{context=null;serial++;documentSerial++;busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;form.reset();sf.reset();q('sigEvList').replaceChildren();q('sigEvContext').textContent='';q('sigEvStatus').textContent='';f.fuente_id.replaceChildren();f.codigo_indicador.replaceChildren();f.documento_id.replaceChildren();});
+ dialog.addEventListener('close',()=>{context=null;serial++;documentSerial++;busy=false;writing=false;ready=false;sourcesReady=false;docsReady=false;form.reset();sf.reset();df.reset();availableDocs=[];dform.fuente_id.replaceChildren();q('sigEvDocPreview').replaceChildren();q('sigEvList').replaceChildren();q('sigEvContext').textContent='';q('sigEvStatus').textContent='';f.fuente_id.replaceChildren();f.codigo_indicador.replaceChildren();f.documento_id.replaceChildren();});
  parent.addEventListener('close',()=>{if(!parent.open&&dialog.open)dialog.close();});
  sf.addEventListener('submit',async e=>{
   e.preventDefault();const c=context;if(!valid(c)||busy||!sourcesReady||!sf.reportValidity())return;
@@ -1003,6 +1032,20 @@ window.openScientific=async function(id,resume=null){
   busy=true;writing=true;buttons();msg('Registrando fuente…');
   try{const d=await rpc('sigedt_registrar_fuente_cientifica',{p_titulo:val(s.titulo),p_tipo_fuente:val(s.tipo_fuente),p_autores:val(s.autores),p_institucion:val(s.institucion),p_naturaleza_fuente:val(s.naturaleza_fuente),p_anio_publicacion:val(s.anio_publicacion)?Number(s.anio_publicacion.value):null,p_fecha_publicacion:null,p_fecha_consulta:null,p_pais:null,p_cobertura_territorial:null,p_cobertura_temporal:null,p_referencia_bibliografica:val(s.referencia_bibliografica),p_doi:val(s.doi),p_url:val(s.url),p_descripcion:null,p_observaciones:null});if(!valid(c))return;sf.reset();q('sigEvNewSource').open=false;await refresh(c,d.fuente_id||d.fuente?.id||null,'Fuente registrada correctamente');}
   catch(e){if(valid(c))msg('No se confirmó el registro de la fuente: '+err(e)+'. Actualiza la consulta antes de reintentar.',true);}
+  finally{if(valid(c)){busy=false;writing=false;buttons();}}
+ });
+ df.addEventListener('submit',async e=>{
+  e.preventDefault();const c=context;
+  if(!valid(c)||busy||!sourcesReady||!df.reportValidity())return;
+  if(!val(dform.titulo)||!documentLink(val(dform.url_externa))){msg('Introduce el título y un enlace HTTP o HTTPS válido.',true);return;}
+  const sourceId=dform.fuente_id.value; if(!sourceId)return;
+  busy=true;writing=true;buttons();msg('Registrando documento…');
+  try{const args={p_fuente_id:sourceId};for(const k of ['titulo','url_externa','descripcion','fecha_documento','idioma','licencia','restricciones_uso','observaciones'])args['p_'+k]=val(dform[k]);const result=await rpc('sigedt_registrar_documento_evidencia',args);
+   if(!valid(c))return;df.reset();q('sigEvNewDocument').open=false;await refresh(c,sourceId,'Documento registrado correctamente');
+   if(!valid(c))return;
+   const id=result.documento_id||result.documento?.id;
+   if(docsReady&&availableDocs.some(d=>d.id===id)){f.documento_id.value=id;documentPreview();}
+  }catch(ex){if(valid(c))msg('No se confirmó el registro del documento: '+err(ex)+'. Actualiza la consulta antes de reintentar.',true);}
   finally{if(valid(c)){busy=false;writing=false;buttons();}}
  });
  form.addEventListener('submit',async e=>{
